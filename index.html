@@ -176,6 +176,10 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .yol p{margin:6px 0 0;font-size:14px;color:var(--mut)}
 .yol .cb{height:8px;border-radius:5px;background:var(--tile);margin-top:8px;overflow:hidden}.yol .cb i{display:block;height:100%;background:var(--tur)}.yol li.tamam .cb i{background:#2f7d4f}
 .yol .btn{margin-top:10px;width:100%}
+.mot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;padding:8px 0}
+.mot span{display:flex;flex-direction:column;align-items:center;min-width:44px}
+.mot b{font:400 30px/1.1 "DM Serif Display",serif;color:var(--mut)}.mot span.on b{color:var(--tur);transform:scale(1.25)}.mot span.bit b{color:var(--ink)}
+.mot i{font-size:11px;font-style:normal;color:var(--mut);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
 .m.bitti .ic{background:var(--tur)!important;color:#fff!important}
 .bilgi{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:8px}
@@ -449,7 +453,7 @@ function asamalar(){
    {ad:"Kartlar 50–100",ne:"Son 51 kart. Bitince 00'dan 99'a her sayının bir görseli olur.",olcut:"51 kartın 46'sı en az “iyi”",v:iyi(son),h:46,top:say(son),git:()=>kartlar(sec(15,K.filter(c=>son(c.e))),0),dug:"Bu kartlarla çalış"},
    {ad:"Saray: 10 durak",ne:"Kartları sarayın 10 durağına yerleştir, sonra sarayı gezip geri çağır.",olcut:"Saray yürüyüşü 2'de en az 13/15",v:Math.round(oran("Saray yürüyüşü 2")*15),h:13,top:15,git:yurAna,dug:"Saray yürüyüşü"},
    {ad:"Saray: 100 nokta",ne:"Her odada 10 nesne: 100 adreslik saray. Büyük tur ile odaları art arda dolaş.",olcut:"Büyük turda tek seferde 90 nokta",v:turEn,h:90,top:100,git:turSec,dug:"Büyük tur"},
-   {ad:"Uzun sayılar",ne:"Sayıyı kartlara böl, kartları bir sahnede buluştur, sonra geri çağır.",olcut:"Böl ve sahne kur'da 8 haneyi kusursuz",v:Math.min(8,S.bolRek||0),h:8,top:8,git:sayiAna,dug:"Sayı ↔ sahne"},
+   {ad:"Uzun sayılar",ne:"Sayıyı kartlara böl, kartları bir sahnede buluştur, sonra geri çağır.",olcut:"8 haneyi kusursuz: Böl ve sahne kur ya da Bölme motoru",v:Math.min(8,S.bolRek||0),h:8,top:8,git:sayiAna,dug:"Sayı ↔ sahne"},
    {ad:"Kalıcılık",ne:"Kartlar uzun süreli belleğe geçsin: her gün tekrar, kutular 4'e (usta) çıksın.",olcut:`${K.length} kartın 100'ü “usta” · günlük seri ${S.seri||0} gün`,v:usta,h:100,top:K.length,git:tekrar,dug:"Bugünün tekrarı"}
   ];
 }
@@ -612,6 +616,7 @@ function birlestir(a,b){
   m.xp=Math.max(a.xp||0,b.xp||0);m.enIyi=Math.max(a.enIyi||2,b.enIyi||2);
   m.rek={...(a.rek||{})};for(const[k,v]of Object.entries(b.rek||{})){const o=m.rek[k];if(!o||v.d/v.n>o.d/o.n)m.rek[k]=v}
   m.bolRek=Math.max(a.bolRek||0,b.bolRek||0);
+  m.motor={...(a.motor||{})};for(const[k,v]of Object.entries(b.motor||{}))m.motor[k]=Math.min(m.motor[k]||Infinity,v);
   if((b.gun||"")>(a.gun||"")){m.gun=b.gun;m.seri=b.seri}else if(b.gun===a.gun)m.seri=Math.max(a.seri||0,b.seri||0);
   const dolu=x=>Array.isArray(x)&&x.some(d=>d.ad&&d.ad.trim());if(!dolu(a.ev)&&dolu(b.ev))m.ev=b.ev;
   return m;
@@ -1083,6 +1088,55 @@ function buyukTur(odaS){
 
 /* ---------- sayı ↔ sahne ---------- */
 const kok=p=>{const a=[...p.toLocaleLowerCase("tr")];return a.slice(0,Math.min(3,a.length)).join("")};
+/* ---------- bölme motoru: uzun sayı → ikişer hane kart zinciri, süreli ---------- */
+const motRek=uz=>{const r=(S.motor||{})[uz];return r?` · rekor ${(r/1000).toFixed(1)} sn`:""};
+function motor(uz){
+  OT++;const my=OT;
+  const sayi=String(1+Math.floor(Math.random()*9))+Array.from({length:uz-1},()=>Math.floor(Math.random()*10)).join("");
+  const par=[];for(let i=0;i<uz;i+=2)par.push(sayi.slice(i,i+2));
+  const sec=[],t0=performance.now();let i=0,yanlis=0;
+  const celdir=z=>{const c=BY[z],h=new Set([c]);
+    const aday=[z.length===2?BY[z[1]+z[0]]:null,...(z.length===2?[BY[z[0]],BY[z[1]]]:[BY["0"+z]]),
+      ...karis(K.filter(x=>x.e.length===z.length&&(x.e[0]===z[0]||x.e[x.e.length-1]===z[z.length-1])))];
+    for(const x of [...aday,...karis(K.slice())]){if(h.size>=4)break;if(x&&x.e!=="100")h.add(x)}
+    return karis([...h])};
+  const ciz=()=>{
+    const z=par[i],c=BY[z],sik=celdir(z);
+    V.innerHTML=`<div class="play flash">
+     <div class="top"><button class="geri" id="gery">‹ Vazgeç</button><div class="bar"><i style="width:${100*i/par.length}%"></i></div></div>
+     <div class="mot">${par.map((p,j)=>`<span class="${j<i?"bit":j===i?"on":""}"><b>${p}</b>${j<i?`<i>${esc(BY[p].p)}</i>`:""}</span>`).join("")}</div>
+     <div class="fb q" id="fb">${i+1}/${par.length} · <b>${z}</b> hangi kart? Hızlı ol, süre işliyor.</div>
+     <div class="ch">${sik.map((x,j)=>`<button data-j="${j}" aria-label="seçenek ${j+1}"><img src="${img(x.e)}" alt=""></button>`).join("")}</div></div>`;
+    $("#gery").onclick=sayiAna;
+    V.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{
+      const x=sik[+b.dataset.j],ok=x===c;
+      V.querySelectorAll(".ch button").forEach(y=>{y.disabled=true;if(sik[+y.dataset.j]===c)y.classList.add("ok")});
+      if(!ok){b.classList.add("no");yanlis++;const f=$("#fb");f.className="fb r";f.textContent=`${z} = ${c.p} (seçtiğin: ${x.e} ${x.p})`}
+      titre(ok?"ok":"yanlis");not(z,ok);sec.push(ok);
+      setTimeout(()=>{if(my!==OT)return;i++;i<par.length?ciz():ara()},ok?120:1400)});
+  };
+  const ara=()=>{
+    const sn=(performance.now()-t0)/1000;
+    V.innerHTML=`<div class="play flash">
+     <div class="top"><button class="geri" id="gery">‹ Vazgeç</button><div class="bar"><i style="width:100%"></i></div></div>
+     <div class="stage"><div class="bos"><b>${sn.toFixed(1)} sn</b><span>${par.length} kart · hane başına ${(sn/uz).toFixed(2)} sn${yanlis?` · ${yanlis} yanlış seçim`:""}</span></div></div>
+     <p class="det">Sayıyı kapattım. Kart zincirini baştan sona gözünün önünden geçir: ${esc(BY[par[0]].p)} ile başlıyordu.</p>
+     <div class="acts"><button class="btn pri" id="hat">Sayıyı yaz</button></div></div>`;
+    $("#gery").onclick=sayiAna;
+    $("#hat").onclick=()=>{OT++;
+      const p=numpad(uz,g=>{
+        const kusur=g===sayi&&!yanlis,dogru=[...sayi].filter((d,j)=>g[j]===d).length;
+        if(kusur){S.motor=S.motor||{};if(!S.motor[uz]||sn*1000<S.motor[uz])S.motor[uz]=Math.round(sn*1000);S.bolRek=Math.max(S.bolRek||0,uz)}
+        const kacan=par.filter((z,j)=>g.slice(j*2,j*2+2)!==z).map(z=>BY[z]);
+        sonuc({ad:`Bölme motoru · ${uz} hane`,n:uz,dogru,puan:dogru*2+(g===sayi?uz*2:0)+(kusur?Math.max(0,Math.round(uz*3-sn)):0),kacan,
+          ek:`${g===sayi?"sayı kusursuz":`doğrusu ${sayi}, sen ${g}`} · kodlama ${sn.toFixed(1)} sn${kusur&&S.motor[uz]===Math.round(sn*1000)?" · yeni rekor":motRek(uz)}`,yine:()=>motor(uz)});
+      },true);
+      V.innerHTML=`<div class="play flash"><div class="top"><button class="geri" id="gery">‹ Vazgeç</button><span class="det">${uz} haneli sayı</span></div>
+       <div class="fb q">Zinciri hatırla, sayıyı yaz.</div>${p.html}</div>`;
+      $("#gery").onclick=sayiAna;p.bagla()};
+  };
+  ciz();
+}
 function sayiAna(){
   OT++;const uz=S.bolUz||4;
   V.innerHTML=`<div class="play flash">
@@ -1090,9 +1144,13 @@ function sayiAna(){
    <p class="det">Uzun sayılar kartlarla ezberlenir: sayıyı parçalara böl, her parça bir kart olur, kartları tek bir sahnede buluştur.</p>
    <button class="m" id="bol"><span class="ic">47|29</span><span><strong>Böl ve sahne kur</strong><span>Sayıyı böl, kartlarla kendi sahneni yaz, sonra sayıyı geri çağır</span></span></button>
    <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[4,6,8].map(n=>`<button data-n="${n}" class="${n===uz?"on":""}">${n} hane</button>`).join("")}</div>
+   <button class="m" id="mot"><span class="ic">⏱</span><span><strong>Bölme motoru · hızlı kodlama</strong><span>Uzun sayıyı ikişer hane kartlara çevir, süre tutulur, sonra sayıyı geri çağır${motRek(S.motUz||10)}</span></span></button>
+   <div class="seg" style="grid-template-columns:repeat(4,1fr)" id="mseg">${[6,10,16,20].map(n=>`<button data-m="${n}" class="${n===(S.motUz||10)?"on":""}">${n} hane</button>`).join("")}</div>
    <button class="m" id="ters"><span class="ic">“…”</span><span><strong>Sahneden sayıya</strong><span>Kitaptaki sahne cümlesini oku, içindeki 4 haneli sayıyı bul · 8 soru</span></span></button>
   </div>`;
-  V.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S.bolUz=+b.dataset.n;kaydet();sayiAna()});
+  V.querySelectorAll(".seg button[data-n]").forEach(b=>b.onclick=()=>{S.bolUz=+b.dataset.n;kaydet();sayiAna()});
+  V.querySelectorAll("#mseg button").forEach(b=>b.onclick=()=>{S.motUz=+b.dataset.m;kaydet();sayiAna()});
+  $("#mot").onclick=()=>motor(S.motUz||10);
   $("#bol").onclick=()=>bolBasla(uz);$("#ters").onclick=sahnedenSayi;
   V.scrollTop=0;
 }
