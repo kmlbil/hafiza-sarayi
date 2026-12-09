@@ -289,14 +289,14 @@ function anasayfa(){
     <button class="m" data-m="gs"><span class="ic">?</span><span><strong>Görsel → sayı</strong><span>Görseli gör, sayıyı tuşla · 10 soru</span></span></button>
     <button class="m" data-m="yur"><span class="ic">↝</span><span><strong>Saray yürüyüşü</strong><span>10 durağa kart yerleştir, sonra sarayı gezip geri çağır</span></span></button>
     <button class="m" data-m="say"><span class="ic">47|29</span><span><strong>Sayı ↔ sahne</strong><span>Uzun sayıyı böl, kartlarla sahne kur · ya da sahneden sayıyı bul</span></span></button>
-    <button class="m" data-m="yil"><span class="ic">1453</span><span><strong>Yıl ezberi</strong><span>Tarihî olayların yılını iki kartla sahneye çevir · ${YILLAR.length} olay</span></span></button>
+    <button class="m" data-m="yil"><span class="ic">1453</span><span><strong>Yıl ezberi</strong><span>Tarihî olaylar (${YILLAR.length}) ve Türk yazarların doğum yılları (${YAZARLAR.length})${(()=>{const n=yilVade(DESTE.tarih).length+yilVade(DESTE.yazar).length;return n?` · ${n} tekrar bekliyor`:""})()}</span></span></button>
     <button class="m" data-m="alf"><span class="ic">Ş</span><span><strong>Alfabe</strong><span>Harften rakama, rakamdan harfe · 16 soru</span></span></button>
     <button class="m" data-m="hat"><span class="ic">3→m</span><span><strong>Harf hatırlatma</strong><span>Her rakam bir harfe benzer: 10 şekil kartı</span></span></button>
     <button class="m" data-m="yed"><span class="ic">⇅</span><span><strong>Uygulama · ses · titreşim · yedek</strong><span>${yedekNot()}</span></span></button>
     <button class="m" data-m="msj"><span class="ic">💬</span><span><strong>Tasarımcıya yaz</strong><span>Öneri, hata, istek · yalnız tasarımcı okur</span></span></button>
    </section></div>`;
   V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
-  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({yol,yil:yilAna,tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
+  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({yol,yil:()=>yilAna(S.yDeste||"tarih"),tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
   V.scrollTop=0;
 }
 
@@ -635,7 +635,7 @@ function birlestir(a,b){
   m.xp=Math.max(a.xp||0,b.xp||0);m.enIyi=Math.max(a.enIyi||2,b.enIyi||2);
   m.rek={...(a.rek||{})};for(const[k,v]of Object.entries(b.rek||{})){const o=m.rek[k];if(!o||v.d/v.n>o.d/o.n)m.rek[k]=v}
   m.bolRek=Math.max(a.bolRek||0,b.bolRek||0);
-  m.yil={...(a.yil||{})};for(const[k,v]of Object.entries(b.yil||{})){const o=m.yil[k];if(!o||v.t>o.t||(v.t===o.t&&v.b>o.b))m.yil[k]=v}
+  for(const d of ["yil","yzr"]){m[d]={...(a[d]||{})};for(const[k,v]of Object.entries(b[d]||{})){const o=m[d][k];if(!o||v.t>o.t||(v.t===o.t&&v.b>o.b))m[d][k]=v}}
   m.motor={...(a.motor||{})};for(const[k,v]of Object.entries(b.motor||{}))m.motor[k]=Math.min(m.motor[k]||Infinity,v);
   if((b.gun||"")>(a.gun||"")){m.gun=b.gun;m.seri=b.seri}else if(b.gun===a.gun)m.seri=Math.max(a.seri||0,b.seri||0);
   const dolu=x=>Array.isArray(x)&&x.some(d=>d.ad&&d.ad.trim());if(!dolu(a.ev)&&dolu(b.ev))m.ev=b.ev;
@@ -1173,22 +1173,33 @@ const YILLAR=[
  [1939,"İkinci Dünya Savaşı başlıyor"],[1945,"İkinci Dünya Savaşı sona eriyor"],[1957,"Sputnik, ilk yapay uydu"],[1969,"Ay'a ilk insan ayak basıyor"],
  [1989,"Berlin Duvarı yıkılıyor"],[1991,"Sovyetler Birliği dağılıyor"]
 ].map(([y,o])=>({y:String(y),o}));
+const YAZARLAR=[
+[1826,"Şinasi","Şair Evlenmesi"],[1840,"Namık Kemal","Vatan yahut Silistre"],[1844,"Ahmet Mithat Efendi","Felâtun Bey ile Râkım Efendi"],[1847,"Recaizade Mahmut Ekrem","Araba Sevdası"],[1852,"Abdülhak Hâmit Tarhan","Makber"],[1864,"Hüseyin Rahmi Gürpınar","Şıpsevdi"],[1865,"Ahmet Rasim","Şehir Mektupları"],[1866,"Halit Ziya Uşaklıgil","Aşk-ı Memnu"],[1867,"Tevfik Fikret","Rübab-ı Şikeste"],[1870,"Cenap Şahabettin","Elhan-ı Şita"],[1873,"Mehmet Akif Ersoy","Safahat"],[1875,"Mehmet Rauf","Eylül"],[1876,"Ziya Gökalp","Türkçülüğün Esasları"],[1883,"Memduh Şevket Esendal","Ayaşlı ve Kiracıları"],[1884,"Yahya Kemal Beyatlı","Kendi Gök Kubbemiz"],[1888,"Refik Halit Karay","Memleket Hikâyeleri"],[1889,"Reşat Nuri Güntekin","Çalıkuşu"],[1898,"Nurullah Ataç","Günce"],[1899,"Peyami Safa","Dokuzuncu Hariciye Koğuşu"],[1901,"Ahmet Hamdi Tanpınar","Saatleri Ayarlama Enstitüsü"],[1902,"Nazım Hikmet","Memleketimden İnsan Manzaraları"],[1904,"Necip Fazıl Kısakürek","Çile"],[1906,"Sait Faik Abasıyanık","Semaver"],[1907,"Sabahattin Ali","Kürk Mantolu Madonna"],[1909,"Ahmet Muhip Dıranas","Fahriye Abla"],[1910,"Kemal Tahir","Devlet Ana"],[1911,"Rıfat Ilgaz","Hababam Sınıfı"],[1914,"Orhan Veli Kanık","Garip"],[1915,"Aziz Nesin","Zübük"],[1916,"Behçet Necatigil","Evler"],[1918,"Tarık Buğra","Küçük Ağa"],[1921,"Yusuf Atılgan","Anayurt Oteli"],[1922,"Vüs'at O. Bener","Dost"],[1925,"Attilâ İlhan","Sisler Bulvarı"],[1926,"Can Yücel","Sevgi Duvarı"],[1927,"Turgut Uyar","Göğe Bakma Durağı"],[1928,"Edip Cansever","Yerçekimli Karanfil"],[1929,"Adalet Ağaoğlu","Ölmeye Yatmak"],[1930,"Bilge Karasu","Gece"],[1931,"Cemal Süreya","Üvercinka"],[1933,"Sezai Karakoç","Monna Roza"],[1934,"Oğuz Atay","Tutunamayanlar"],[1936,"Sevgi Soysal","Tante Rosa"],[1941,"Tomris Uyar","Gece Gezen Kızlar"],[1942,"Ataol Behramoğlu","Bir Gün Mutlaka"],[1946,"Zülfü Livaneli","Mutluluk"],[1947,"Mustafa Kutlu","Uzun Hikâye"],[1952,"Orhan Pamuk","Benim Adım Kırmızı"],[1955,"Murathan Mungan","Mahmud ile Yezida"],[1957,"Latife Tekin","Sevgili Arsız Ölüm"],[1960,"Ahmet Ümit","Patasana"],[1971,"Elif Şafak","Aşk"]
+].map(([y,a,e])=>({y:String(y),o:a,e}));
+/* desteler: aynı motor, ayrı ilerleme anahtarı */
+const DESTE={tarih:{ad:"Tarihî olaylar",L:YILLAR,k:"yil",bir:"olay",soru:x=>esc(x.o),sec:"bu sahne hangi olaydı?"},
+  yazar:{ad:"Türk yazarlar · doğum yılı",L:YAZARLAR,k:"yzr",bir:"yazar",soru:x=>`${esc(x.o)} <span class="det" style="display:block;font-weight:400">${esc(x.e)} · hangi yıl doğdu?</span>`,sec:"bu yıl hangi yazar doğdu?"}};
+let DS=DESTE.tarih;
 const yk=x=>[BY[x.y.slice(0,2)],BY[x.y.slice(2)]];
-const yilKutu=x=>((S.yil||{})[x.y]||{}).b||0;
-function yilNot(x,ok){S.yil=S.yil||{};const o=S.yil[x.y]||{b:0};S.yil[x.y]={b:ok?Math.min(4,o.b+1):Math.max(0,o.b-2),t:bugun()};if(ok)gunluk();kaydet()}
-const yilVade=()=>{const g=bugun();return YILLAR.filter(x=>{const r=(S.yil||{})[x.y];return r&&gunFark(r.t,g)>=ARA[r.b]})};
-const yilYeni=()=>YILLAR.filter(x=>!(S.yil||{})[x.y]);
-function yilAna(){
-  OT++;const v=yilVade().length,y=yilYeni().length,bil=YILLAR.filter(x=>yilKutu(x)>=2).length;
+const yD=()=>(S[DS.k]=S[DS.k]||{});
+const yilKutu=x=>(yD()[x.y]||{}).b||0;
+function yilNot(x,ok){const D=yD(),o=D[x.y]||{b:0};D[x.y]={b:ok?Math.min(4,o.b+1):Math.max(0,o.b-2),t:bugun()};if(ok)gunluk();kaydet()}
+const yilVade=(d=DS)=>{const g=bugun(),D=S[d.k]||{};return d.L.filter(x=>{const r=D[x.y];return r&&gunFark(r.t,g)>=ARA[r.b]})};
+const yilYeni=()=>DS.L.filter(x=>!yD()[x.y]);
+function yilAna(d){
+  if(typeof d==="string")DS=DESTE[d];S.yDeste=DS===DESTE.yazar?"yazar":"tarih";
+  OT++;const v=yilVade().length,y=yilYeni().length,bil=DS.L.filter(x=>yilKutu(x)>=2).length;
   V.innerHTML=`<div class="play flash">
    <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Yıl ezberi</span></div>
    <div class="yilb">14<span>|</span>53</div>
-   <p class="det">Her yıl iki karttır: <b>1453</b> = <b>14</b> ${esc(BY["14"].p)} + <b>53</b> ${esc(BY["53"].p)}. Olayı bu iki kartla tek bir sahnede buluştur; sahneyi hatırlayınca yıl kendiliğinden gelir.</p>
-   <button class="m" id="yo"><span class="ic">+</span><span><strong>Öğren</strong><span>${y?`Sıradaki ${Math.min(8,y)} yeni olay`:"Tüm olayları gördün · karışık 8 olay"}</span></span></button>
-   <button class="m ${v?"due":""}" id="ys"><span class="ic">${v||"?"}</span><span><strong>Sına</strong><span>${v?`${v} olayın tekrar zamanı geldi`:"Olaydan yıla, yıldan olaya · 10 soru"}</span></span></button>
-   <p class="det">${bil}/${YILLAR.length} olay “iyi” kutusunda.</p>
-   <ul class="yliste">${YILLAR.map(x=>{const b=yilKutu(x),r=(S.yil||{})[x.y];return `<li><b>${x.y}</b><span>${esc(x.o)}</span><i>${!r?"yeni":b>=4?"usta":b>=2?"iyi":"çalışılıyor"}</i></li>`}).join("")}</ul></div>`;
-  $("#yo").onclick=()=>{const q=yilYeni();yilOgren(q.length?q.slice(0,8):karis(YILLAR.slice()).slice(0,8),0)};
+   <div class="seg" role="tablist">${Object.entries(DESTE).map(([k,d])=>{const n=yilVade(d).length;return `<button data-d="${k}" class="${d===DS?"on":""}">${d===DESTE.tarih?"Tarih":"Yazarlar"}${n?` · ${n}`:""}</button>`}).join("")}</div>
+   <p class="det">Her yıl iki karttır: <b>1453</b> = <b>14</b> ${esc(BY["14"].p)} + <b>53</b> ${esc(BY["53"].p)}. ${DS===DESTE.yazar?"Yazarı":"Olayı"} bu iki kartla tek bir sahnede buluştur; sahneyi hatırlayınca yıl kendiliğinden gelir.</p>
+   <button class="m" id="yo"><span class="ic">+</span><span><strong>Öğren</strong><span>${y?`Sıradaki ${Math.min(8,y)} yeni ${DS.bir}`:`Hepsini gördün · karışık 8 ${DS.bir}`}</span></span></button>
+   <button class="m ${v?"due":""}" id="ys"><span class="ic">${v||"?"}</span><span><strong>Sına</strong><span>${v?`${v} ${DS.bir} için tekrar zamanı geldi`:`${DS===DESTE.yazar?"Yazardan yıla, yıldan yazara":"Olaydan yıla, yıldan olaya"} · 10 soru`}</span></span></button>
+   <p class="det">${DS.ad}: ${bil}/${DS.L.length} ${DS.bir} “iyi” kutusunda.</p>
+   <ul class="yliste">${DS.L.map(x=>{const b=yilKutu(x),r=yD()[x.y];return `<li><b>${x.y}</b><span>${esc(x.o)}${x.e?` <span class="det">· ${esc(x.e)}</span>`:""}</span><i>${!r?"yeni":b>=4?"usta":b>=2?"iyi":"çalışılıyor"}</i></li>`}).join("")}</ul></div>`;
+  V.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>yilAna(b.dataset.d));
+  $("#yo").onclick=()=>{const q=yilYeni();yilOgren(q.length?q.slice(0,8):karis(DS.L.slice()).slice(0,8),0)};
   $("#ys").onclick=yilSina;
   V.scrollTop=0;
 }
@@ -1196,33 +1207,33 @@ function yilOgren(L,i){
   OT++;const x=L[i],[a,b]=yk(x);
   V.innerHTML=`<div class="play flash">
    <div class="top"><button class="geri" id="gery">‹ Yıllar</button><div class="bar"><i style="width:${100*(i+1)/L.length}%"></i></div></div>
-   <p class="olay">${esc(x.o)}</p>
+   <p class="olay">${esc(x.o)}${x.e?`<span class="det" style="display:block;font-weight:400">${esc(x.e)}</span>`:""}</p>
    <div class="yilb">${x.y.slice(0,2)}<span>|</span>${x.y.slice(2)}</div>
    <div class="ch k2">${[a,b].map(c=>`<div class="kk"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></div>`).join("")}</div>
-   <p class="scene">Olayın içine önce <b>${esc(a.p)}</b>, sonra <b>${esc(b.p)}</b> girsin. Örneğin: ${esc(x.o)} sırasında ${esc(a.p)} ortaya çıkıyor ve ${esc(b.p)} ile çarpışıyor. Kendi sahneni kur: abartılı, hareketli, sesli.</p>
+   <p class="scene">${DS===DESTE.yazar?"Yazarın sahnesine":"Olayın içine"} önce <b>${esc(a.p)}</b>, sonra <b>${esc(b.p)}</b> girsin. Örneğin: ${DS===DESTE.yazar?`${esc(x.o)} doğduğu gün beşiğine ${esc(a.p)} düşüyor, ardından ${esc(b.p)} gelip onu kurtarıyor.`:`${esc(x.o)} sırasında ${esc(a.p)} ortaya çıkıyor ve ${esc(b.p)} ile çarpışıyor.`} Kendi sahneni kur: abartılı, hareketli, sesli.</p>
    <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="son">${i<L.length-1?"Sonraki ›":"Sınamaya geç"}</button></div></div>`;
   $("#gery").onclick=yilAna;$("#onc").onclick=()=>yilOgren(L,i-1);
-  $("#son").onclick=()=>{S.yil=S.yil||{};L.forEach(z=>{if(!S.yil[z.y])S.yil[z.y]={b:0,t:"2000-01-01"}});kaydet();i<L.length-1?yilOgren(L,i+1):yilSina(L)};
+  $("#son").onclick=()=>{const D=yD();L.forEach(z=>{if(!D[z.y])D[z.y]={b:0,t:"2000-01-01"}});kaydet();i<L.length-1?yilOgren(L,i+1):yilSina(L)};
   V.scrollTop=0;
 }
 function yilSina(liste){
   let q=Array.isArray(liste)?liste.slice():yilVade();
-  if(q.length<10)q=q.concat(karis(YILLAR.filter(x=>(S.yil||{})[x.y]&&!q.includes(x))).sort((u,w)=>yilKutu(u)-yilKutu(w)).slice(0,10-q.length));
-  if(q.length<4)q=q.concat(karis(YILLAR.filter(x=>!q.includes(x))).slice(0,4-q.length));
+  if(q.length<10)q=q.concat(karis(DS.L.filter(x=>yD()[x.y]&&!q.includes(x))).sort((u,w)=>yilKutu(u)-yilKutu(w)).slice(0,10-q.length));
+  if(q.length<4)q=q.concat(karis(DS.L.filter(x=>!q.includes(x))).slice(0,4-q.length));
   q=karis(q.slice(0,10)).map((x,j)=>({x,tur:j%3===2?"secim":"yaz"}));
-  test("Yıl ezberi",q,({x,tur},R,bitti)=>{
+  test(DS===DESTE.yazar?"Yıl ezberi · yazarlar":"Yıl ezberi",q,({x,tur},R,bitti)=>{
     R.n=q.length;R.yine=yilSina;R.bekle=2600;
     const [a,b]=yk(x);
     const cevap=ok=>{yilNot(x,ok);bitti(ok,null)};
     if(tur==="yaz"){
       const p=numpad(4,g=>{const ok=g===x.y,f=$("#fb");f.className="fb "+(ok?"g":"r");
         f.textContent=`${ok?"Doğru · ":""}${x.y} = ${a.e} ${a.p} + ${b.e} ${b.p}${ok?"":` (yazdığın: ${g})`}`;cevap(ok)},true);
-      V.innerHTML=cerceve(R,q.length,`<p class="olay" style="margin-top:14px">${esc(x.o)}</p><div class="fb q" id="fb">Hangi yıl? Sahnedeki iki kartı hatırla, yılı tuşla.</div>${p.html}`);
+      V.innerHTML=cerceve(R,q.length,`<p class="olay" style="margin-top:14px">${DS.soru(x)}</p><div class="fb q" id="fb">Hangi yıl? Sahnedeki iki kartı hatırla, yılı tuşla.</div>${p.html}`);
       p.bagla();
     }else{
-      const sik=karis([x,...karis(YILLAR.filter(z=>z!==x)).slice(0,3)]);
+      const sik=karis([x,...karis(DS.L.filter(z=>z!==x)).slice(0,3)]);
       V.innerHTML=cerceve(R,q.length,`<div class="yilb" style="margin-top:12px">${x.y.slice(0,2)}<span>|</span>${x.y.slice(2)}</div>
-       <div class="fb q" id="fb">${esc(a.p)} + ${esc(b.p)}: bu sahne hangi olaydı?</div>
+       <div class="fb q" id="fb">${esc(a.p)} + ${esc(b.p)}: ${DS.sec}</div>
        <div class="secim">${sik.map((z,j)=>`<button class="btn" data-j="${j}" style="width:100%;margin:4px 0;text-align:left">${esc(z.o)}</button>`).join("")}</div>`);
       V.querySelectorAll(".secim button").forEach(bt=>bt.onclick=()=>{
         const z=sik[+bt.dataset.j],ok=z===x;
