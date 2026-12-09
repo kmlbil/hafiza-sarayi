@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hafıza Sarayı Oyunu</title>
+<meta name="theme-color" content="#1d3c9e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game, bright but calm, made to be played on a phone
+   IDEA an İznik tile palace: every peg is a tile on the palace wall, glazed deeper as you master it
+   PICTURE the 111-tile wall (0-9, 00-99, 100) as a live mastery mosaic; in play, the card image fills the stage
+   COLOUR white glaze ground, cobalt ink, turquoise support, coral accent; night = cobalt-black glaze
+   TYPE DM Serif Display for numbers and peg words + Nunito Sans for text
+   LAYOUT one-screen app: slim header, stage, controls at thumb height; wall above mode buttons on phone, side by side ≥900px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1233);--ink:light-dark(#14224f,#eef1ff);--soft:light-dark(#5a6488,#a9b3dc);--cob:light-dark(#1d3c9e,#6f8cff);--tur:light-dark(#1d9c9a,#3cc8c4);--cor:light-dark(#d8432e,#ff6a4f);--tile:light-dark(#eef2fb,#16204a);--line:light-dark(#d6dcef,#27336a);--panel:light-dark(#f5f7fd,#111a42)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr;max-width:1100px;margin:0 auto;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+header h1{font:400 clamp(22px,5vw,30px)/1.05 "DM Serif Display",Georgia,serif;margin:0;letter-spacing:-.01em;flex:1}
+header h1 button{border:0;background:none;padding:0;font:inherit;text-align:left}
+.st{display:flex;gap:clamp(8px,2.5vw,14px);font-size:13px;text-align:right;color:var(--soft);white-space:nowrap}
+.st b{display:block;font:800 17px/1 "Nunito Sans";color:var(--ink);font-variant-numeric:tabular-nums}
+main{overflow-y:auto;padding:14px 0 18px}
+.home{display:grid;gap:18px}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.wall{background:var(--cob);border-radius:14px;padding:10px;display:grid;gap:4px}
+.row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.t{aspect-ratio:1;border:0;border-radius:5px;background:var(--tile);font:400 clamp(11px,2.6vw,15px)/1 "DM Serif Display",serif;color:var(--ink);padding:0;position:relative}
+.t[data-b="1"]{background:color-mix(in srgb,var(--tur) 30%,var(--tile))}
+.t[data-b="2"]{background:color-mix(in srgb,var(--tur) 65%,var(--tile))}
+.t[data-b="3"]{background:var(--tur);color:#fff}
+.t[data-b="4"]{background:var(--cor);color:#fff}
+.t:active{transform:scale(.92)}
+.wl{display:flex;justify-content:space-between;color:#dfe6ff;font-size:13px;padding:2px 2px 0}
+.key{display:flex;gap:6px;align-items:center}
+.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.modes{display:grid;gap:10px}
+.m{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px;min-height:64px}
+.m strong{display:block;font-size:17px}
+.m span{color:var(--soft);font-size:14px}
+.m .ic{width:56px;height:56px;border-radius:10px;background:var(--cob);color:#fff;display:grid;place-items:center;font:400 22px "DM Serif Display",serif}
+.m:nth-child(2) .ic{background:var(--tur)}.m:nth-child(3) .ic{background:var(--cor)}.m:nth-child(5) .ic{background:var(--ink);color:var(--bg)}.m:nth-child(6) .ic{background:#c08a1e;font-size:19px}
+.play{display:grid;gap:12px;max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;gap:10px}.top .bar{flex:1}
+.geri{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px;font-weight:800;font-size:15px;white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:var(--tile);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tur);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.stage{position:relative;border-radius:14px;overflow:hidden;background:var(--cob);aspect-ratio:3/2}
+.stage img{width:100%;height:100%;object-fit:cover;display:block}
+.big{display:grid;place-items:center;height:100%;color:#fff;font:400 clamp(72px,24vw,150px)/1 "DM Serif Display",serif}
+.tag{position:absolute;left:10px;top:10px;background:rgba(10,18,51,.78);color:#fff;border-radius:8px;padding:2px 12px;font:400 30px/1.2 "DM Serif Display",serif}
+.peg{font:400 clamp(30px,8vw,44px)/1.05 "DM Serif Display",serif;margin:0}
+.det{color:var(--soft);margin:0}
+.scene{margin:0;font-size:17px}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ch button{border:3px solid transparent;border-radius:12px;padding:0;overflow:hidden;background:var(--tile);aspect-ratio:3/2}
+.ch img{width:100%;height:100%;object-fit:cover;display:block}
+.ok{border-color:var(--tur)!important;box-shadow:0 0 0 2px var(--tur)}
+.no{border-color:var(--cor)!important;opacity:.75}
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:56px}
+.slots b{width:40px;height:52px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font:400 30px "DM Serif Display",serif}
+.slots b.on{border-color:var(--cob)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad.ten{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pad button,.btn{min-height:52px;border:1px solid var(--line);background:var(--panel);border-radius:12px;font-size:22px;font-weight:800}
+.btn{font-size:17px;padding:0 18px}
+.pri{background:var(--cob);color:#fff;border-color:var(--cob)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1}
+.fb{min-height:28px;font-weight:800;text-align:center}.fb.q{color:var(--ink);font-size:17px}
+.pad button.pri{background:var(--cob);color:#fff;border-color:var(--cob)}.pad button.pri:disabled{opacity:.5}
+.mo{position:relative;display:grid;place-items:center;height:100%;color:#fff;font:400 clamp(110px,34vw,190px)/1 "DM Serif Display",serif;cursor:pointer;user-select:none}
+.mo span{grid-area:1/1}
+.mo .dg{animation:dgA 7.5s ease-in-out infinite}.mo .dg2{opacity:0;animation:dg2A 7.5s ease-in-out infinite}
+.mo .pi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:piA 7.5s ease-in-out infinite}
+.mo .lt{opacity:0;color:#ffd77a;animation:ltA 7.5s ease-in-out infinite}
+.mo .hint{position:absolute;right:10px;bottom:8px;font:700 13px "Nunito Sans";color:#cfd8ff}
+@keyframes dgA{0%,10%{transform:none;opacity:1}24%{transform:var(--tf,none);opacity:1}32%,50%{transform:var(--tf,none);opacity:.18}56%,92%{transform:none;opacity:0}100%{transform:none;opacity:1}}
+@keyframes dg2A{0%,10%{opacity:0;transform:var(--t2a,none)}24%{opacity:1;transform:var(--t2b,none)}32%,50%{opacity:.18;transform:var(--t2b,none)}56%,100%{opacity:0;transform:var(--t2a,none)}}
+@keyframes ltA{0%,24%{opacity:0;transform:scale(.85)}34%,52%{opacity:1;transform:none}58%,100%{opacity:0;transform:scale(1.05)}}
+@keyframes piA{0%,52%{opacity:0;transform:scale(1.04)}60%,88%{opacity:1;transform:none}95%,100%{opacity:0;transform:none}}
+.eslesme{display:flex;align-items:baseline;gap:14px;margin:0}
+.eslesme b{font:400 clamp(44px,12vw,60px)/1 "DM Serif Display",serif;color:var(--cob)}
+.eslesme span{font:800 clamp(24px,7vw,32px)/1.1 "Nunito Sans";letter-spacing:.04em}
+.kanca{font-size:18px;margin:0}
+.pegk{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px}
+.pegk img{width:110px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;display:block}
+.pegk p{margin:0}.pegk .w{font:400 30px/1.1 "DM Serif Display",serif}.pegk .w u{color:var(--cor);text-decoration:none;border-bottom:3px solid var(--cor)}
+.cips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.cips button{min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font:400 20px "DM Serif Display",serif;padding:0}
+.ciftler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;height:100%;padding:12px;align-content:center}
+.ciftler div{display:grid;place-items:center;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 0;color:#fff}
+.ciftler span{font:400 clamp(26px,8vw,40px)/1 "DM Serif Display",serif}.ciftler i{opacity:.35;font-style:normal;margin:0 4px}.ciftler em{font-style:normal;color:#ffd77a}
+.ciftler b{font:800 14px "Nunito Sans";color:#cfd8ff}
+.cips{grid-template-columns:repeat(11,minmax(0,1fr))!important}.cips .cf{font-size:13px!important}
+.hc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hc button{min-height:72px;border:3px solid var(--line);background:var(--panel);border-radius:12px;font:400 40px "DM Serif Display",serif}
+.cips button.on{background:var(--cob);color:#fff;border-color:var(--cob)}.fb.g{color:var(--tur)}.fb.r{color:var(--cor)}
+.letter{display:grid;place-items:center;height:100%;color:#fff;font:400 clamp(90px,30vw,170px)/1 "DM Serif Display",serif}
+.res{text-align:center;display:grid;gap:10px}
+.score{font:400 clamp(64px,18vw,110px)/1 "DM Serif Display",serif;color:var(--cob)}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;text-align:left}
+.miss button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0;overflow:hidden}
+.miss img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+.miss span{display:block;padding:4px 8px;font-size:14px}
+.note{color:var(--soft);font-size:13px;text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tile);border-radius:12px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:800;font-size:15px}
+.seg button.on{background:var(--cob);color:#fff}
+.ins{position:absolute;left:10px;bottom:10px;width:44%;aspect-ratio:3/2;border-radius:10px;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.5);overflow:hidden;animation:insA .5s ease-out}
+.stage.sag .ins{left:auto;right:10px}
+.stage.oda{overflow:visible}.stage.oda>img{border-radius:14px}
+.nk{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:rgba(10,18,51,.72);color:#fff;border:2px solid #fff;font:800 13px/1 "Nunito Sans";display:grid;place-items:center;padding:0;z-index:2}
+.nk{width:22px;height:22px;font-size:11px;opacity:.85}
+.nk.on{background:transparent;width:54px;height:54px;border:3px solid var(--cor);color:transparent;opacity:1;z-index:3;animation:nab 1.3s ease-in-out infinite}
+.nk.on::after{content:attr(data-n);position:absolute;right:-8px;top:-8px;width:22px;height:22px;border-radius:50%;background:var(--cor);color:#fff;display:grid;place-items:center;font:800 12px/1 "Nunito Sans"}
+@keyframes nab{0%,100%{box-shadow:0 0 0 0 rgba(255,106,79,.85)}50%{box-shadow:0 0 0 16px rgba(255,106,79,0)}}
+.kb{position:absolute;width:36%;aspect-ratio:3/2;transform:translate(-50%,calc(-100% - 22px));border:3px solid #fff;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.55);z-index:4;animation:insA .5s ease-out}
+.kb.alt{transform:translate(-50%,22px)}
+.kb img{width:100%;height:100%;object-fit:cover;display:block}
+.kb b{position:absolute;right:4px;top:4px;background:rgba(10,18,51,.8);color:#fff;border-radius:6px;padding:0 7px;font:400 18px/1.3 "DM Serif Display",serif}
+.nk.on.gizli::after{display:none}
+.rot.sol{right:auto;left:8px}
+.rot{position:absolute;right:8px;top:8px;z-index:1;opacity:.85;background:rgba(10,18,51,.78);color:#fff;border-radius:14px;padding:2px 10px;font:800 13px/1.6 "Nunito Sans";pointer-events:none}
+.oneri{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.oneri button{border:1px solid var(--line);background:var(--tile);color:var(--ink);border-radius:18px;padding:5px 11px;font:700 14px/1.2 "Nunito Sans"}
+.oneri button.duy{background:color-mix(in srgb,var(--tur) 22%,var(--tile))}
+.ipu{font-size:13px;color:var(--soft);margin:2px 0 0}.ipu.var{color:var(--ink);font-weight:800}
+@media(prefers-reduced-motion:reduce){.nk.on{animation:none}}
+.bol{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;row-gap:8px;padding:6px 0}
+.bol b{font:400 clamp(40px,11vw,56px)/1 "DM Serif Display",serif;color:var(--cob);width:.62em;text-align:center}
+.bol .gap{width:26px;height:64px;border:0;background:none;padding:0;position:relative}
+.bol .gap::after{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:2px;transform:translateX(-50%);background:var(--line);border-radius:2px}
+.bol .gap.on::after{top:2px;bottom:2px;width:5px;background:var(--cor)}
+.ch.k1{grid-template-columns:1fr}.ch.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.ch.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kk{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.kk img{width:100%;height:auto!important;aspect-ratio:3/2;object-fit:cover;display:block}.kk span{display:block;padding:3px 8px;font-size:14px}
+.cipk{display:flex;gap:6px;flex-wrap:wrap}.cipk span{font-size:13px;font-weight:800;border-radius:20px;padding:2px 10px;background:var(--tile);color:var(--soft)}.cipk span.var{background:color-mix(in srgb,var(--tur) 30%,var(--tile));color:var(--ink)}
+.sah{display:grid;place-items:center;height:100%;padding:18px;color:#fff;font:400 clamp(20px,5.6vw,28px)/1.3 "DM Serif Display",serif;text-align:center}
+.ins img{width:100%;height:100%;object-fit:cover;display:block}
+.ins b{position:absolute;right:4px;top:4px;background:rgba(10,18,51,.8);color:#fff;border-radius:6px;padding:0 8px;font:400 20px/1.3 "DM Serif Display",serif}
+@keyframes insA{0%{transform:scale(.6) translateY(20px);opacity:0}100%{transform:none;opacity:1}}
+.bos{display:grid;place-content:center;justify-items:center;height:100%;color:#fff;background:linear-gradient(135deg,var(--cob),#0b1233);text-align:center;padding:12px}
+.bos b{font:400 clamp(64px,20vw,110px)/1 "DM Serif Display",serif}.bos span{font:800 18px "Nunito Sans";opacity:.85}
+.dad{font:400 clamp(28px,7.5vw,40px)/1.1 "DM Serif Display",serif;margin:0}
+.dad u{text-decoration:none;color:var(--cor);border-bottom:3px solid var(--cor)}
+.dad small{font:800 15px "Nunito Sans";color:var(--soft);margin-right:8px;vertical-align:middle}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px;font:inherit;resize:vertical}
+.evl{display:grid;gap:8px}
+.evr{display:grid;grid-template-columns:50px minmax(0,1fr) 56px 36px;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:6px}
+.evr .no2{display:grid;justify-items:center;line-height:1}.evr .no2 b{font:400 28px "DM Serif Display",serif;color:var(--cob)}.evr .no2 i{font:800 11px "Nunito Sans";font-style:normal;color:var(--cor)}
+.evr input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:0 10px;font:inherit}
+.evr label{width:56px;height:44px;border-radius:9px;border:1px dashed var(--soft);display:grid;place-items:center;font-size:20px;cursor:pointer;background-size:cover;background-position:center;overflow:hidden}
+.evr label.var{border-style:solid;color:transparent}
+.evr .ok2{display:grid;gap:2px}.evr .ok2 button{height:21px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:11px;padding:0}
+.evr .ipu{grid-column:2/-1;font-size:12px;color:var(--soft);margin:-4px 0 0}
+.flash{animation:fl .35s}
+@keyframes fl{0%{transform:scale(.97)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}.bar i{transition:none}.mo .dg,.mo .dg2,.mo .lt,.mo .pi{animation:none}.mo .dg{opacity:.18}.mo .lt{opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><button id="ev" aria-label="Ana sayfa">Hafıza Sarayı</button></h1>
+    <div class="st"><span><b id="sx">0</b>puan</span><span><b id="ss">0</b>gün</span><span><b id="sm">0%</b>ustalık</span></div>
+  </header>
+  <main id="v"><p class="note">Saray yükleniyor…</p></main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const V=$("#v");
+let K=[],AL=[],BY={},OT=0;
+let S={b:{},xp:0,seri:0,gun:"",enIyi:2};
+const KEY="hafiza-sarayi-1";
+const bugun=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function kaydet(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function yukle(d){try{const x=d&&d.b?d:JSON.parse(localStorage.getItem(KEY)||"null");if(x)S=Object.assign(S,x)}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>S);
+const img=e=>`img/${encodeURIComponent(e)}.jpg`;
+const kutu=e=>S.b[e]||0;
+function ust(){
+  $("#sx").textContent=S.xp;$("#ss").textContent=S.seri;
+  const t=K.reduce((a,c)=>a+kutu(c.e),0);$("#sm").textContent=Math.round(100*t/(K.length*4||1))+"%";
+}
+function gunluk(){
+  const g=bugun();if(S.gun===g)return;
+  const d=new Date();d.setDate(d.getDate()-1);
+  const dun=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  S.seri=S.gun===dun?S.seri+1:1;S.gun=g;
+}
+function not(e,dogru){
+  const b=kutu(e);S.b[e]=dogru?Math.min(4,b+1):Math.max(0,b-2);
+  if(dogru){gunluk();}kaydet();ust();
+}
+function sec(n,havuz=K){
+  const p=havuz.slice(),out=[];
+  while(out.length<n&&p.length){
+    const w=p.map(c=>(5-kutu(c.e))**2),t=w.reduce((a,b)=>a+b,0);
+    let r=Math.random()*t,i=0;while((r-=w[i])>0)i++;
+    out.push(p.splice(Math.min(i,p.length-1),1)[0]);
+  }
+  return out;
+}
+const karis=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const titre=()=>{try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
+
+/* ---------- ana sayfa: çini duvar ---------- */
+function anasayfa(){
+  OT++;
+  const t=e=>{const c=BY[e];return `<button class="t" data-b="${kutu(e)}" data-k="${esc(e)}" aria-label="${esc(e)} ${esc(c.p)}">${esc(e)}</button>`};
+  const tek=K.filter(c=>c.e.length===1).map(c=>t(c.e)).join("");
+  let cift="";for(let r=0;r<10;r++)cift+=`<div class="row">${K.filter(c=>c.e.length===2&&c.e[0]==String(r)).map(c=>t(c.e)).join("")}</div>`;
+  const yuz=BY["100"]?`<div class="row"><span></span><span></span><span></span><span></span>${t("100")}</div>`:"";
+  V.innerHTML=`<div class="home">
+   <section class="wall" aria-label="Saray duvarı">
+    <div class="row">${tek}</div>${cift}${yuz}
+    <div class="wl"><span>Bir çiniye dokun, kartı aç</span><span class="key"><i style="background:var(--tile)"></i>yeni <i style="background:var(--tur)"></i>iyi <i style="background:var(--cor)"></i>usta</span></div>
+   </section>
+   <section class="modes">
+    <button class="m" data-m="kart"><span class="ic">Aa</span><span><strong>Kartlar</strong><span>Görsel, kelime ve sahneyle çalış</span></span></button>
+    <button class="m" data-m="sg"><span class="ic">47</span><span><strong>Sayı → görsel</strong><span>Sayıyı gör, doğru görseli seç · 10 soru</span></span></button>
+    <button class="m" data-m="gs"><span class="ic">?</span><span><strong>Görsel → sayı</strong><span>Görseli gör, sayıyı tuşla · 10 soru</span></span></button>
+    <button class="m" data-m="yur"><span class="ic">↝</span><span><strong>Saray yürüyüşü</strong><span>10 durağa kart yerleştir, sonra sarayı gezip geri çağır</span></span></button>
+    <button class="m" data-m="say"><span class="ic">47|29</span><span><strong>Sayı ↔ sahne</strong><span>Uzun sayıyı böl, kartlarla sahne kur · ya da sahneden sayıyı bul</span></span></button>
+    <button class="m" data-m="alf"><span class="ic">Ş</span><span><strong>Alfabe</strong><span>Harften rakama, rakamdan harfe · 16 soru</span></span></button>
+    <button class="m" data-m="hat"><span class="ic">3→m</span><span><strong>Harf hatırlatma</strong><span>Her rakam bir harfe benzer: 10 şekil kartı</span></span></button>
+   </section></div>`;
+  V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
+  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna})[b.dataset.m]());
+  V.scrollTop=0;
+}
+
+/* ---------- kartlar ---------- */
+function kartlar(liste,i,acik=false){
+  OT++;
+  const c=liste[i];
+  V.innerHTML=`<div class="play flash">
+   <div class="meta"><span>Kart ${i+1} / ${liste.length}</span><span>Kutu ${kutu(c.e)} / 4</span></div>
+   <div class="stage"><img src="${img(c.e)}" alt=""><span class="tag">${esc(c.e)}</span></div>
+   ${acik?`<p class="peg">${esc(c.p)}</p><p class="det">${esc(c.k)} · ${esc(c.t)}</p><p class="scene">${esc(c.s)}</p>
+   <div class="acts"><button class="btn" id="bil0">Bilmiyordum</button><button class="btn pri" id="bil1">Biliyordum</button></div>`
+   :`<p class="det">Bu sayının kelimesini ve sahnesini hatırla, sonra kartı çevir.</p><div class="acts"><button class="btn pri" id="cev">Kartı çevir</button></div>`}
+   <div class="acts"><button class="btn" id="geri" ${i?"":"disabled"}>Önceki</button><button class="btn" id="cik">Duvara dön</button><button class="btn" id="ileri" ${i<liste.length-1?"":"disabled"}>Sonraki</button></div></div>`;
+  const git=j=>kartlar(liste,j);
+  if(acik){$("#bil0").onclick=()=>{not(c.e,false);i<liste.length-1?git(i+1):anasayfa()};$("#bil1").onclick=()=>{not(c.e,true);S.xp+=2;kaydet();ust();i<liste.length-1?git(i+1):anasayfa()}}
+  else $("#cev").onclick=()=>kartlar(liste,i,true);
+  $("#geri").onclick=()=>git(i-1);$("#ileri").onclick=()=>git(i+1);$("#cik").onclick=anasayfa;
+}
+
+/* ---------- ortak test akışı ---------- */
+function test(ad,sorular,ciz){
+  const R={ad,i:0,dogru:0,puan:0,kacan:[],seri:0},my=++OT;
+  const sonraki=()=>{R.i++;R.i<sorular.length?adim():sonuc(R)};
+  const adim=()=>{R.t0=performance.now();ciz(sorular[R.i],R,(dogru,kart)=>{
+    const sn=(performance.now()-R.t0)/1000;
+    if(dogru){R.dogru++;R.seri++;R.puan+=10+Math.max(0,Math.round(10-sn))+Math.min(10,(R.seri-1)*2)}else{R.seri=0;titre();if(kart)R.kacan.push(kart)}
+    if(kart)not(kart.e,dogru);
+    setTimeout(()=>{if(my===OT)sonraki()},dogru?(R.bekleOk||650):(R.bekle||1500));
+  })};
+  adim();
+}
+function cerceve(R,n,ic){return `<div class="play flash"><div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${100*R.i/n}%"></i></div></div>
+ <div class="meta"><span>${R.ad} · ${R.i+1}/${n}</span><span>${R.seri>1?`seri ×${R.seri} · `:""}${R.puan} puan</span></div>${ic}</div>`}
+function sonuc(R){
+  S.xp+=R.puan;gunluk();kaydet();ust();
+  V.innerHTML=`<div class="play res flash"><p class="det">${esc(R.ad)}</p><div class="score">${R.dogru}/${R.n}</div>
+   <p class="scene">+${R.puan} puan${R.ek?` · ${R.ek}`:""}</p>
+   ${R.kacan.length?`<p class="det">Tekrar bakılacak kartlar</p><div class="miss">${R.kacan.map((c,j)=>`<button data-j="${j}"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></button>`).join("")}</div>`:`<p class="det">Hiç kaçırmadın.</p>`}
+   <div class="acts"><button class="btn" id="cik">Duvara dön</button><button class="btn pri" id="yine">Bir tur daha</button></div></div>`;
+  V.querySelectorAll(".miss button").forEach(b=>b.onclick=()=>kartlar(R.kacan,+b.dataset.j));
+  $("#cik").onclick=anasayfa;$("#yine").onclick=R.yine;
+}
+
+/* ---------- sayı → görsel ---------- */
+function sg(){
+  const q=sec(10);
+  const R0=test("Sayı → görsel",q,(c,R,bitti)=>{
+    R.n=q.length;R.yine=sg;
+    const sik=karis([c,...karis(K.filter(x=>x!==c)).slice(0,3)]);
+    V.innerHTML=cerceve(R,q.length,`<div class="stage"><div class="big">${esc(c.e)}</div></div>
+     <div class="fb q" id="fb">Bu sayının görseli hangisi? Birine dokun.</div>
+     <div class="ch">${sik.map((x,j)=>`<button data-j="${j}" aria-label="seçenek ${j+1}"><img src="${img(x.e)}" alt=""></button>`).join("")}</div>
+`);
+    V.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{
+      const x=sik[+b.dataset.j],ok=x===c;
+      V.querySelectorAll(".ch button").forEach(z=>{z.disabled=true;if(sik[+z.dataset.j]===c)z.classList.add("ok")});
+      if(!ok)b.classList.add("no");
+      const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?`Doğru: ${c.p}`:`${c.e} = ${c.p} (seçtiğin: ${x.p} ${x.e})`;
+      bitti(ok,c);
+    });
+  });
+}
+
+/* ---------- görsel → sayı ---------- */
+function numpad(maks,onay,sabit=false){
+  let g="";
+  const yaz=()=>{$("#sl").innerHTML=Array.from({length:sabit?maks:Math.min(maks,g.length+1)},(_,j)=>`<b class="${j===g.length?"on":""}">${esc(g[j]||"")}</b>`).join("")};
+  const html=`<div class="slots" id="sl"></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join("")}<button data-d="sil" aria-label="Sil">⌫</button><button data-d="0">0</button><button data-d="ok" class="pri" aria-label="Tamam">✓</button></div>`;
+  const bagla=()=>{yaz();V.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{
+    const d=b.dataset.d;
+    if(d==="sil")g=g.slice(0,-1);else if(d==="ok"){if(g){V.querySelectorAll(".pad button").forEach(z=>z.disabled=true);onay(g)}return}else if(g.length<maks)g+=d;
+    yaz();})};
+  return {html,bagla};
+}
+function gs(){
+  const q=sec(10);
+  test("Görsel → sayı",q,(c,R,bitti)=>{
+    R.n=q.length;R.yine=gs;
+    const p=numpad(3,g=>{const ok=g===c.e;const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?`Doğru: ${c.e} ${c.p}`:`Bu ${c.e} · ${c.p} (yazdığın: ${g})`;$("#tg").hidden=false;bitti(ok,c)});
+    V.innerHTML=cerceve(R,q.length,`<div class="stage"><img src="${img(c.e)}" alt=""><span class="tag" id="tg" hidden>${esc(c.e)}</span></div><div class="fb q" id="fb">Bu görsel hangi sayının kartı? Sayıyı tuşla, ✓ ile onayla.</div>${p.html}
+     <p class="note">Tek rakamlı kartlar bir hane (Su = 0), ikili kartlar iki hane (Sis = 00). "0" ile "00" farklı kartlar.</p>`);
+    p.bagla();
+  });
+}
+
+/* ---------- alfabe ---------- */
+function alfabe(){
+  const harf=[];AL.forEach(([d,h])=>h.split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>harf.push({h:x,d})));
+  const q=Array.from({length:16},(_,n)=>({...harf[Math.floor(Math.random()*harf.length)],ters:n%2===1}));
+  karis(q);
+  test("Alfabe",q,(x,R,bitti)=>{
+    R.n=q.length;R.yine=alfabe;R.bekle=3200;
+    if(x.ters){
+      const dogru=AL.find(([d])=>d===x.d)[1].split(",").map(z=>z.trim());
+      const yanlis=karis(harf.filter(z=>z.d!==x.d)).slice(0,3).map(z=>z.h);
+      const sik=karis([x.h,...yanlis]);
+      V.innerHTML=cerceve(R,q.length,`<div class="stage"><div class="letter" style="color:#fff">${esc(x.d)}</div></div><div class="fb q" id="fb">Bu rakamın harfi hangisi? Birine dokun.</div>
+       <div class="hc">${sik.map((h,j)=>`<button data-j="${j}">${esc(h)}</button>`).join("")}</div>`);
+      V.querySelectorAll(".hc button").forEach(b=>b.onclick=()=>{
+        const h=sik[+b.dataset.j],ok=dogru.includes(h);
+        V.querySelectorAll(".hc button").forEach(z=>{z.disabled=true;if(dogru.includes(sik[+z.dataset.j]))z.classList.add("ok")});
+        if(!ok)b.classList.add("no");
+        const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?`Doğru · ${x.d} = ${dogru.join(", ")}`:`${x.d} = ${dogru.join(", ")} · ${HK[x.d].kisa}`;bitti(ok,null);
+      });
+      return;
+    }
+    V.innerHTML=cerceve(R,q.length,`<div class="stage"><div class="letter">${esc(x.h)}</div></div><div class="fb q" id="fb">Bu harf hangi rakamın? Rakama dokun.</div>
+     <div class="pad ten">${"0123456789".split("").map(d=>`<button data-d="${d}">${d}</button>`).join("")}</div>
+     <p class="note">${AL.map(([d,h])=>`${d} ${esc(h)}`).join(" · ")}</p>`);
+    V.querySelectorAll(".pad button").forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.d===x.d;V.querySelectorAll(".pad button").forEach(z=>z.disabled=true);
+      const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?"Doğru":`${x.h} = ${x.d} · ${HK[x.d].kisa}${ciftIpucu(x.h)}`;bitti(ok,null);
+    });
+  });
+}
+
+/* ---------- harf hatırlatma ---------- */
+const EK={"0":"'ı","1":"'i","2":"'yi","3":"'ü","4":"'ü","5":"'i","6":"'yı","7":"'yi","8":"'i","9":"'u"};
+const CIFT=[["S","Z","0"],["T","D","1"],["Ç","C","6"],["Ş","J","6"],["K","G","7"],["F","V","8"],["P","B","9"]];
+const NIN={S:"S'nin",T:"T'nin","Ç":"Ç'nin","Ş":"Ş'nin",K:"K'nın",F:"F'nin",P:"P'nin"};
+const ciftIpucu=h=>{const c=CIFT.find(z=>z[1]===h);return c?` · ${h}, ${NIN[c[0]]} titreşimli çifti`:h==="Ğ"?" · Ğ, G'nin yumuşağı":""};
+const HK={
+ "0":{g:"S",kisa:"0 kıvrılmış yılan, sss diye tıslar",k:"0 kıvrılmış bir yılan, \"sss\" diye tıslar: S. Sıfır da S ile başlar."},
+ "1":{g:"T",kisa:"dimdik şaha kalkmış At, tek dik çizgi",k:"Dimdik şahlanan At: tek dik çizgi, 1. aT'ın T'si, Dik'in D'si."},
+ "2":{g:"n",kisa:"Nuh hayvanları ikişer ikişer aldı",k:"Nuh hayvanları ikişer aldı: iki kuzu, iki bacaklı n."},
+ "3":{g:"m",tf:"rotate(-90deg)",kisa:"3'ü yatır, m olur",k:"3'ü sola yatır: üç bacaklı bir m olur."},
+ "4":{g:"R",kisa:"büyük R konmuş bir arı",k:"Büyük R konmuş bir arı: gövde, kanat, bacak. Dö-R-t."},
+ "5":{g:"L",kisa:"açık elde başparmak ile işaret parmağı L",k:"Elini aç, beş parmak. Başparmak ile işaret parmağı bir L çizer."},
+ "6":{g:"C",kisa:"Şah'ın tepesinde C biçiminde hilal",k:"6'nın karnı C, Şah'ın tepesi de C. Ş, C'nin çengellisi."},
+ "7":{g:"K",d2:"|",tf:"translateX(.18em) rotate(-35deg) scaleX(-1)",t2a:"translateX(-.55em)",t2b:"translateX(-.22em)",kisa:"7 bir ok ucu, K'de de ok ucu var",k:"7 bir ok ucu; K, dik çizgiye saplanmış ok ucu. O-K."},
+ "8":{g:"V",d2:"Λ",t2a:"translateY(-.75em) scale(.75)",t2b:"translateY(-.52em) scale(.75)",kisa:"iki pencere üst üste 8, çatı ters V",k:"8: üst üste iki pencere. Çatısı ters V: Ev."},
+ "9":{g:"P",tf:"scaleX(-1)",kisa:"9'u aynada çevir, P olur",k:"9'u aynada çevir: P olur. Baş aşağı çevir: b olur."}
+};
+function hatirlat(i){
+  OT++;
+  if(i>=AL.length)return ciftKart();
+  const N=AL.length+1;
+  const [d,h]=AL[i],x=HK[d],c=BY[d],harfler=h.split(",").map(z=>z.trim());
+  const kuc=z=>z.toLocaleLowerCase("tr");
+  let w=esc(c.p);
+  const j=[...c.p].findIndex(ch=>harfler.some(z=>kuc(z)===kuc(ch)));
+  if(j>=0){const a=[...c.p];w=esc(a.slice(0,j).join(""))+`<u>${esc(a[j])}</u>`+esc(a.slice(j+1).join(""))}
+  const st=`--tf:${x.tf||"none"};--t2a:${x.t2a||"none"};--t2b:${x.t2b||"none"}`;
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${100*(i+1)/N}%"></i></div></div>
+   <div class="stage"><div class="mo" id="mo" style="${st}" role="img" aria-label="${d} rakamı ${esc(x.g)} harfine, sonra ${esc(c.p)} görseline dönüşüyor">
+     <span class="dg">${d}</span>${x.t2a?`<span class="dg2">${x.d2||d}</span>`:""}<span class="lt"${x.i?' style="font-style:italic"':""}>${esc(x.g)}</span><img class="pi" src="${img(d)}" alt=""></div></div>
+   <p class="eslesme"><b>${d}</b><span>${esc(h)}</span></p>
+   <p class="kanca">${esc(x.k)}</p>
+   <div class="pegk"><img src="${img(d)}" alt=""><div><p class="w">${w}</p><p class="det">Kitaptaki ${d} kartı; altı çizili harf ${d}${EK[d]} kodluyor.</p></div></div>
+   <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="son">Sonraki ›</button></div>
+   ${cipler(i)}
+  </div>`;
+  const mo=$("#mo");mo.onclick=()=>{mo.querySelectorAll(".dg,.dg2,.lt,.pi").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation=""})};
+  $("#onc").onclick=()=>hatirlat(i-1);
+  $("#son").onclick=()=>hatirlat(i+1);
+  gezinti(i);
+}
+function cipler(i){return `<div class="cips">${AL.map(([e],k)=>`<button data-k="${k}" class="${k===i?"on":""}" aria-label="${e} rakamı">${e}</button>`).join("")}<button data-k="${AL.length}" class="${i===AL.length?"on":""} cf" aria-label="Çift sesler">S|Z</button></div>`}
+function gezinti(i){
+  V.querySelectorAll(".cips button").forEach(b=>b.onclick=()=>hatirlat(+b.dataset.k));
+  let x0=null;const pl=V.querySelector(".play");
+  pl.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  pl.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
+    if(dx<-60&&i<AL.length)hatirlat(i+1);else if(dx>60&&i>0)hatirlat(i-1)});
+  V.scrollTop=0;
+}
+function ciftKart(){
+  OT++;const i=AL.length;
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:100%"></i></div></div>
+   <div class="stage"><div class="ciftler">${CIFT.map(([a,b,d])=>`<div><span>${a}<i>|</i><em>${b}</em></span><b>${d}</b></div>`).join("")}<div><span><em>Ğ</em></span><b>7</b></div></div></div>
+   <p class="eslesme"><span>Çift sesler</span></p>
+   <p class="kanca">Elini boğazına koy; önce S de, sonra Z: ağız aynı, yalnız boğaz titrer. Çiftin ikisi de aynı rakamdır.</p>
+   <p class="det">S–Z 0 · T–D 1 · Ç–C ve Ş–J 6 · K–G 7 · F–V 8 · P–B 9. Ğ, G'nin yumuşağı: o da 7. Böylece ikincil harfleri ayrı ezberlemen gerekmez.</p>
+   <div class="acts"><button class="btn" id="onc">‹ Önceki</button><button class="btn pri" id="son">Alfabe testine geç</button></div>
+   ${cipler(i)}
+  </div>`;
+  $("#onc").onclick=()=>hatirlat(i-1);$("#son").onclick=alfabe;
+  gezinti(i);
+}
+
+/* ---------- saray yürüyüşü ---------- */
+function yuruyus(n){
+  n=Math.max(2,n);OT++;
+  const cift=K.filter(c=>c.e.length===2),dizi=sec(n,cift),sayi=dizi.map(c=>c.e).join("");
+  let i=0;
+  const goster=()=>{const c=dizi[i];
+    V.innerHTML=`<div class="play flash"><div class="bar"><i style="width:${100*(i+1)/n}%"></i></div>
+     <div class="meta"><span>Saray yürüyüşü · oda ${i+1}/${n}</span><span>${n*2} hane</span></div>
+     <div class="stage"><img src="${img(c.e)}" alt=""><span class="tag">${esc(c.e)}</span></div>
+     <p class="peg">${esc(c.p)}</p><p class="det">${i?`Bir önceki odadaki ${esc(dizi[i-1].p)} ile ${esc(c.p)} arasında bir sahne kur.`:"Sarayın ilk odası. Görseli bir yere yerleştir."}</p>
+     <div class="acts"><button class="btn" id="cik">Vazgeç</button><button class="btn pri" id="ile">${i<n-1?"Sonraki oda":"Hatırlamaya geç"}</button></div></div>`;
+    $("#cik").onclick=anasayfa;$("#ile").onclick=()=>{i++;i<n?goster():hatirla()};};
+  const hatirla=()=>{
+    const p=numpad(n*2,g=>{
+      const ok=g===sayi;
+      const R={ad:"Saray yürüyüşü",n:n*2,dogru:[...sayi].filter((d,j)=>g[j]===d).length,puan:ok?n*15:0,kacan:dizi.filter((c,j)=>g.slice(j*2,j*2+2)!==c.e),yine:()=>yuruyus(ok?n+1:Math.max(2,n-1))};
+      dizi.forEach(c=>not(c.e,!R.kacan.includes(c)));
+      if(ok&&n+1>S.enIyi)S.enIyi=n+1;
+      if(!ok)titre();
+      R.ek=ok?`${n*2} hanelik sayı kusursuz · sıradaki tur ${(n+1)*2} hane`:`doğrusu ${sayi}, sen ${g}`;
+      sonuc(R);
+    },true);
+    V.innerHTML=`<div class="play flash"><div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Saray yürüyüşü · hatırla</span></div><div class="meta"><span></span><span>${n} oda</span></div>
+     <p class="scene">Odaları sırayla dolaş ve sayıyı yaz.</p>${p.html}</div>`;
+    p.bagla();
+  };
+  goster();
+}
+
+/* ---------- mekânlı saray yürüyüşü ---------- */
+/* Her durağın numarası adının ilk harfinde: 0 Saray kapısı (S), 1 Taht odası (T), … 9 Boğaz terası (B) */
+const DURAK=[
+ {ad:"Saray kapısı",s:"Saray kapısının eşiğinden şırıl şırıl Su taşıyor; ayakkabıların ıslanıyor, taşlar serin kokuyor."},
+ {ad:"Taht odası",s:"Tahtın tepesindeki altın at başı canlanıyor: önünde bir At dimdik şaha kalkmış; nalları halıyı dövüyor, kişnemesi kubbede yankılanıyor."},
+ {ad:"Nakışlı koridor",s:"Duvar çinisindeki Nuh dışarı adım atıyor; iki kuzuyu kucağına almış, melemeleri koridorun çinilerinde çınlıyor."},
+ {ad:"Mutfak",s:"M biçimli ocağın alevi çatırdıyor; biri kancadaki Ham eti koparıp ısırıyor, ağzında çiğ et tadı, kazanlardan buhar yükseliyor."},
+ {ad:"Rasathane",s:"Teleskobun üstündeki pirinç Arı canlanıp kanat çırpıyor; vızıltısı borunun içinde uğulduyor, penceredeki R biçimli takımyıldız titriyor."},
+ {ad:"Lale bahçesi",s:"Havuzdaki taş El canlanıyor, L biçiminde dönen sarı lale tarhından laleleri tek tek koparıp sana uzatıyor; ıslak toprak kokusu."},
+ {ad:"Çifte hamam",sag:1,s:"Havuz kenarındaki taş Şah buharın içinde terliyor; tepesindeki hilal, kubbedeki C biçimli ışık deliğiyle aynı parlıyor, sular şakırdıyor."},
+ {ad:"Kütüphane",s:"Duvardaki çapraz Oklardan biri vızıldayarak fırlıyor, K biçimli rahledeki açık kitaba saplanıyor; eski kâğıt tozu havalanıyor."},
+ {ad:"Fıskiyeli avlu",s:"Havuzun ortasındaki minik Ev iki yuvarlak penceresiyle sana bakıyor; iki yanından V biçiminde su fışkırıyor, yüzüne serpinti çarpıyor."},
+ {ad:"Boğaz terası",s:"Korkuluktaki kalın İp kendi kendine çözülüp Boğaz'a sarkıyor; P biçimli direkte fener sallanıyor, burnuna tuz kokusu geliyor."}
+];
+const EVORN=["Salon, Sehpa, Saksı, Zil","Dolap, Tezgâh, Duş, Televizyon","Nazarlık, Nane saksısı, Nevresim","Mutfak, Masa, Mikrodalga","Raf, Radyatör, Robot süpürge","Lavabo, Lamba, Lambader","Çamaşır makinesi, Çekmece, Şifonyer, Cam","Kapı, Koltuk, Kitaplık, Gardırop","Fırın, Vazo, Vestiyer","Perde, Balkon, Buzdolabı, Banyo"];
+const FKEY=KEY+"-foto";
+let FOTO=null;
+const fotolar=()=>{if(!FOTO){try{FOTO=JSON.parse(localStorage.getItem(FKEY)||"{}")}catch(e){FOTO={}}}return FOTO};
+const fotoKaydet=()=>{try{localStorage.setItem(FKEY,JSON.stringify(FOTO));return true}catch(e){return false}};
+const evDizi=()=>{if(!Array.isArray(S.ev)||S.ev.length!==10)S.ev=Array.from({length:10},()=>({ad:"",f:null}));return S.ev};
+const evHazir=()=>evDizi().every(d=>d.ad.trim());
+const sarayTur=()=>S.saray==="ev"&&evHazir()?"ev":"hazir";
+function durak(i){
+  if(sarayTur()==="ev"){const d=S.ev[i];return {ad:d.ad.trim(),src:d.f?fotolar()[d.f]||null:null}}
+  return {ad:DURAK[i].ad,src:`saray/d${i}.jpg`,s:DURAK[i].s,sag:DURAK[i].sag};
+}
+const uyar=(i,ad)=>AL[i][1].split(",").map(z=>z.trim()).includes(([...ad][0]||"").toLocaleUpperCase("tr"));
+const durakAdi=(i,ad)=>{const a=[...ad];return `<p class="dad"><small>Durak ${i}</small>${uyar(i,ad)?`<u>${esc(a[0])}</u>${esc(a.slice(1).join(""))}`:esc(ad)}</p>`};
+const durakSahne=(i,ic="")=>{const d=durak(i);return `<div class="stage${d.sag?" sag":""}">${d.src?`<img src="${esc(d.src)}" alt="${esc(d.ad)}">`:`<div class="bos"><b>${i}</b><span>${esc(d.ad)}</span></div>`}<span class="tag">${i}</span>${ic}</div>`};
+const icerik=c=>`<div class="ins"><img src="${img(c.e)}" alt="${esc(c.p)}"><b>${esc(c.e)}</b></div>`;
+const harfAcik=i=>{const d=durak(i),h=AL[i][1];return `${i} = ${esc(h)}: ${esc(d.ad)}`};
+
+function yurAna(){
+  OT++;evDizi();
+  const t=S.saray==="ev"?"ev":"hazir",eksik=t==="ev"&&!evHazir();
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Saray yürüyüşü</span></div>
+   <div class="seg" role="tablist"><button data-t="hazir" class="${t==="hazir"?"on":""}">Hafıza Sarayı</button><button data-t="ev" class="${t==="ev"?"on":""}">Kendi evim</button></div>
+   ${eksik?`<div class="stage"><div class="bos"><b>⌂</b><span>Evindeki 10 durağı henüz kurmadın</span></div></div>
+     <p class="det">Evinde her gün gördüğün 10 nokta seç. Her durağın numarası, adının ilk harfi olsun: 4 için Raf, 9 için Perde gibi. Fotoğraf eklemek isteğe bağlı.</p>
+     <div class="acts"><button class="btn pri" id="kur">Evimi kur</button></div>`
+   :`${durakSahne(0)}
+     <p class="det">${t==="ev"?"Kendi evin":"Hafıza Sarayı"}: 0'dan 9'a 10 durak. Her durağın numarası adının ilk harfinde saklı (0 ${esc(durak(0).ad)}, 9 ${esc(durak(9).ad)}).</p>
+     <button class="m" id="gez"><span class="ic">0–9</span><span><strong>Durakları tanı</strong><span>Önce sarayı bir kez gez</span></span></button>
+     <button class="m" id="s1"><span class="ic">1</span><span><strong>Seviye 1 · tek rakamlar</strong><span>0–9 kartları kendi numaralı durağına</span></span></button>
+     <button class="m" id="s2"><span class="ic">2</span><span><strong>Seviye 2 · 20 haneli sayı</strong><span>10 durağa 10 rastgele iki haneli kart</span></span></button>
+     ${t==="hazir"?Object.keys(NOKTA).map(o=>`<button class="m" data-oda="${o}"><span class="ic">${o}0–${o}9</span><span><strong>Seviye 3 · ${esc(DURAK[o].ad)}</strong><span>${esc(KESF[o])} keşfet · 10 nesne, 10 kart</span></span></button>`).join(""):""}
+     ${t==="ev"?`<div class="acts"><button class="btn" id="kur">Evimi düzenle</button></div>`:""}`}
+   <div class="acts"><button class="btn" id="zin">Mekânsız zincir · rekor ${S.enIyi*2} hane</button></div>
+  </div>`;
+  V.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S.saray=b.dataset.t;kaydet();yurAna()});
+  const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
+  on("kur",evKur);on("gez",()=>durakGez(0));on("s1",()=>yerlestir(1));on("s2",()=>yerlestir(2));V.querySelectorAll("[data-oda]").forEach(b=>b.onclick=()=>odaTani(+b.dataset.oda,0));on("zin",()=>yuruyus(S.enIyi));
+  V.scrollTop=0;
+}
+
+function evKur(){
+  OT++;const ev=evDizi(),F=fotolar();
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" id="geriy">‹ Geri</button><span class="det">Kendi evim · 10 durak</span></div>
+   <p class="det">Durakları evinde yürüyeceğin sırayla diz (kapıdan başla). İpucu: adın ilk harfi durak numarasının harfi olsun; harf uyumu yardımcı olur ama zorunlu değil. 📷 ile fotoğraf ekleyebilirsin; fotoğraflar yalnız bu cihazda kalır.</p>
+   <div class="evl">${ev.map((d,i)=>`<div class="evr">
+     <span class="no2"><b>${i}</b><i>${esc(AL[i][1])}</i></span>
+     <input type="text" data-i="${i}" maxlength="28" value="${esc(d.ad)}" placeholder="${esc(EVORN[i].split(",")[0])}…" aria-label="${i}. durağın adı">
+     <label class="${d.f&&F[d.f]?"var":""}" style="${d.f&&F[d.f]?`background-image:url(${F[d.f]})`:""}" aria-label="${i}. durağa fotoğraf">📷<input type="file" accept="image/*" data-i="${i}" hidden></label>
+     <span class="ok2"><button data-u="${i}" ${i?"":"disabled"} aria-label="Yukarı taşı">▲</button><button data-a="${i}" ${i<9?"":"disabled"} aria-label="Aşağı taşı">▼</button></span>
+     <p class="ipu">${esc(AL[i][1])} ile başlayanlar: ${esc(EVORN[i])}</p></div>`).join("")}</div>
+   <div class="fb" id="fb"></div>
+   <div class="acts"><button class="btn pri" id="bitir">Kaydet</button></div></div>`;
+  const oku=()=>V.querySelectorAll(".evr input[type=text]").forEach(x=>ev[+x.dataset.i].ad=x.value);
+  V.querySelectorAll(".evr input[type=text]").forEach(x=>x.oninput=()=>{ev[+x.dataset.i].ad=x.value;kaydet()});
+  const tasi=(i,j)=>{oku();[ev[i],ev[j]]=[ev[j],ev[i]];kaydet();evKur()};
+  V.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>tasi(+b.dataset.u,+b.dataset.u-1));
+  V.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>tasi(+b.dataset.a,+b.dataset.a+1));
+  V.querySelectorAll(".evr input[type=file]").forEach(x=>x.onchange=()=>{
+    const fl=x.files&&x.files[0];if(!fl)return;const i=+x.dataset.i;
+    const im=new Image(),u=URL.createObjectURL(fl);
+    im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),cv=document.createElement("canvas");
+      cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);
+      const id="f"+Date.now().toString(36),eski=ev[i].f;F[id]=cv.toDataURL("image/jpeg",.62);if(eski)delete F[eski];
+      if(fotoKaydet()){oku();ev[i].f=id;kaydet();evKur()}else{delete F[id];const f=$("#fb");f.className="fb r";f.textContent="Fotoğraf kaydedilemedi: cihazdaki yer doldu."}};
+    im.onerror=()=>{URL.revokeObjectURL(u);const f=$("#fb");f.className="fb r";f.textContent="Bu dosya açılamadı."};
+    im.src=u;});
+  $("#geriy").onclick=()=>{oku();kaydet();yurAna()};
+  $("#bitir").onclick=()=>{oku();kaydet();if(evHazir()){S.saray="ev";kaydet();yurAna()}else{const f=$("#fb");f.className="fb r";f.textContent=`Boş durak var: ${ev.map((d,i)=>d.ad.trim()?null:i).filter(z=>z!==null).join(", ")}`}};
+  V.scrollTop=0;
+}
+
+function durakGez(i){
+  OT++;const d=durak(i);
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${10*(i+1)}%"></i></div></div>
+   ${durakSahne(i)}${durakAdi(i,d.ad)}
+   <p class="kanca">${harfAcik(i)}. ${sarayTur()==="hazir"?"Adının ilk harfi durağın numarası.":"Kendi evinin bu noktasını gözünün önüne getir."}</p>
+   <p class="det">Odaya girdiğini düşün: ışık nereden geliyor, yer neyle kaplı, ne duyuyorsun?</p>
+   <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="son">${i<9?"Sonraki durak ›":"Seviye 1'e başla"}</button></div>
+   <div class="cips" style="grid-template-columns:repeat(10,minmax(0,1fr))!important">${Array.from({length:10},(_,k)=>`<button data-k="${k}" class="${k===i?"on":""}">${k}</button>`).join("")}</div></div>`;
+  $("#onc").onclick=()=>durakGez(i-1);$("#son").onclick=()=>i<9?durakGez(i+1):yerlestir(1);
+  V.querySelectorAll(".cips button").forEach(b=>b.onclick=()=>durakGez(+b.dataset.k));
+  V.scrollTop=0;
+}
+
+function yerlestir(lv){
+  OT++;
+  const kartlar10=lv===1?Array.from({length:10},(_,i)=>BY[String(i)]):sec(10,K.filter(c=>c.e.length===2));
+  const tur=sarayTur();let i=0;
+  const goster=()=>{OT++;const c=kartlar10[i],d=durak(i),anah=`${tur}-${lv}-${i}-${c.e}`;
+    const benim=(S.sahne||{})[anah]||"";
+    const hazirSahne=tur==="hazir"&&lv===1?d.s:"";
+    V.innerHTML=`<div class="play flash">
+     <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${10*(i+1)}%"></i></div></div>
+     <div class="meta"><span>Yerleştir · durak ${i+1}/10</span><span>${lv===2?`sayı: ${kartlar10.slice(0,i+1).map(z=>z.e).join(" ")}`:"Seviye 1"}</span></div>
+     ${durakSahne(i,icerik(c))}${durakAdi(i,d.ad)}
+     <p class="peg" style="font-size:clamp(24px,6vw,32px)">${esc(c.e)} · ${esc(c.p)}</p>
+     ${hazirSahne?`<p class="kanca">${esc(hazirSahne)}</p>`:`<p class="det">${esc(d.ad)} durağında ${esc(c.p)} ne yapıyor? Kocaman, hareketli düşün; bir ses, bir koku ekle.${lv===2?` Sayı: ${esc(c.e)} = ${esc(c.k)}.`:""}</p>
+       <textarea id="sh" placeholder="Sahneni yaz (isteğe bağlı)">${esc(benim)}</textarea>`}
+     <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="ile">${i<9?"Sonraki durak ›":"Hatırlamaya geç"}</button></div></div>`;
+    const kay=()=>{const t=$("#sh");if(t){S.sahne=S.sahne||{};if(t.value.trim())S.sahne[anah]=t.value.trim();else delete S.sahne[anah];kaydet()}};
+    $("#onc").onclick=()=>{kay();i--;goster()};
+    $("#ile").onclick=()=>{kay();i++;i<10?goster():hatirlaYur(lv,kartlar10)};
+    V.scrollTop=0;};
+  goster();
+}
+
+function hatirlaYur(lv,kart){
+  const atla=karis([...Array(10).keys()]).slice(0,5);
+  const q=[...Array.from({length:10},(_,i)=>({i,t:"sira"})),...atla.map(i=>({i,t:"atla"}))];
+  const ad=lv===1?"Saray yürüyüşü 1":"Saray yürüyüşü 2";
+  test(ad,q,(x,R,bitti)=>{
+    R.n=q.length;R.bekle=2600;R.bekleOk=1400;R.yine=()=>yerlestir(lv);
+    if(lv===2)R.ek=`saraydaki sayı ${kart.map(c=>c.e).join(" ")}`;
+    const c=kart[x.i],d=durak(x.i);
+    const soru=x.t==="sira"?`${esc(d.ad)}: burada ne vardı?`:`${x.i}. durak hangisiydi? Orada ne vardı?`;
+    const sahne=x.t==="sira"?durakSahne(x.i):`<div class="stage"><div class="bos"><b>${x.i}</b><span>Atlamalı tur · ${esc(AL[x.i][1])}</span></div></div>`;
+    const ac=(ok,yaz)=>{const st=V.querySelector(".stage");st.outerHTML=durakSahne(x.i,icerik(c));
+      const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=(ok?"Doğru · ":"")+`${d.ad}: ${c.e} ${c.p}`+(!ok&&yaz?` (yazdığın: ${yaz})`:"");bitti(ok,c)};
+    const ust2=`<div class="fb q" id="fb">${x.t==="atla"?"Atlamalı tur · ":""}${soru}</div>`;
+    if(lv===1){
+      const sik=karis([c,...karis(kart.filter(z=>z!==c)).slice(0,3)]);
+      V.innerHTML=cerceve(R,q.length,`${sahne}${ust2}<div class="ch">${sik.map((z,j)=>`<button data-j="${j}" aria-label="seçenek ${j+1}"><img src="${img(z.e)}" alt=""></button>`).join("")}</div>`);
+      V.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{
+        const z=sik[+b.dataset.j],ok=z===c;
+        V.querySelectorAll(".ch button").forEach(y=>{y.disabled=true;if(sik[+y.dataset.j]===c)y.classList.add("ok")});
+        if(!ok)b.classList.add("no");ac(ok)});
+    }else{
+      const p=numpad(2,g=>ac(g===c.e,g),true);
+      V.innerHTML=cerceve(R,q.length,`${sahne}${ust2}${p.html}<p class="note">Durakta duran kartın iki haneli sayısını tuşla, ✓ ile onayla.</p>`);
+      p.bagla();
+    }
+  });
+}
+
+/* ---------- oda içi noktalar (100 noktalı saray, pilot: Rasathane) ---------- */
+/* Adres = oda numarası + odadaki sıra. Sıra: kapıdan (görselin alt kenarı) girip saat yönünde, soldan sağa.
+   Nesne adları serbest (adın kendisi başka bir sayı okunmasın diye harf kuralı yok); aynı nesne iki kez yok; kart görselleri nokta değil. */
+const NOKTA={
+ 0:[{ad:"Köpek",x:18,y:84},{ad:"Tuğ",x:15,y:46},{ad:"Meşale",x:27,y:41},{ad:"Rozet",x:37,y:5},{ad:"Tokmak",x:50,y:49},{ad:"Leylek",x:92,y:10},{ad:"Kulübe",x:87,y:62},{ad:"Basamak",x:64,y:76},{ad:"Kantar",x:78,y:87},{ad:"Anahtar",x:50,y:90}],
+ 9:[{ad:"Divan",x:16,y:73},{ad:"Martı",x:10,y:49},{ad:"Olta",x:27,y:53},{ad:"Gramofon",x:42,y:59},{ad:"Fener",x:83,y:31},{ad:"Şemsiye",x:86,y:47},{ad:"Nargile",x:88,y:78},{ad:"Testi",x:72,y:83},{ad:"Tavla",x:54,y:84},{ad:"Sehpa",x:32,y:79}],
+ 8:[{ad:"Küp",x:14,y:78},{ad:"Davul",x:14,y:55},{ad:"Çınar",x:12,y:18},{ad:"Horoz",x:18,y:35},{ad:"Fıskiye",x:43,y:42},{ad:"Dikilitaş",x:65,y:36},{ad:"Kafes",x:86,y:43},{ad:"Deve",x:72,y:61},{ad:"Güvercinler",x:76,y:81},{ad:"Semaver",x:52,y:83}],
+ 7:[{ad:"Koltuk",x:20,y:76},{ad:"Şömine",x:10,y:67},{ad:"Merdiven",x:31,y:52},{ad:"Baykuş",x:46,y:9},{ad:"Sandalye",x:46,y:61},{ad:"Abajur",x:58,y:54},{ad:"Yazıhane",x:44,y:77},{ad:"Rahle",x:70,y:77},{ad:"Tomar sepeti",x:92,y:76},{ad:"Kitap yığını",x:87,y:88}],
+ 6:[{ad:"Nalın",x:12,y:86},{ad:"Sıra",x:15,y:74},{ad:"Peştemal",x:28,y:63},{ad:"Hilal",x:38,y:19},{ad:"Geçit",x:50,y:62},{ad:"Sabun",x:68,y:76},{ad:"Kurna",x:84,y:66},{ad:"Fresk",x:85,y:48},{ad:"İbrik",x:87,y:85},{ad:"Şadırvan",x:62,y:84}],
+ 5:[{ad:"Sarı tarh",x:10,y:60},{ad:"Selvi",x:16,y:24},{ad:"Taş aslan",x:28,y:47},{ad:"Havuz",x:40,y:56},{ad:"Köşk",x:50,y:40},
+    {ad:"Kubbe",x:78,y:28},{ad:"Kırmızı tarh",x:92,y:56},{ad:"Bank",x:84,y:75},{ad:"Kaplumbağa",x:60,y:84},{ad:"Tırmık",x:20,y:80}],
+ 3:[{ad:"Fıçı",x:8,y:89},{ad:"Kazan",x:11,y:65},{ad:"Davlumbaz",x:14,y:36},{ad:"Güğüm",x:23,y:62},{ad:"Ocak",x:49,y:55},
+    {ad:"Havan",x:63,y:61},{ad:"Ekmek fırını",x:85,y:59},{ad:"Tencere",x:93,y:88},{ad:"Sofra",x:60,y:80},{ad:"Bıçak",x:36,y:91}],
+ 2:[{ad:"Vazo",x:19,y:84},{ad:"Nuh çinisi",x:20,y:50},{ad:"Mangal",x:35,y:66},{ad:"Tavus kuşu",x:43,y:59},{ad:"Ceviz kapı",x:49,y:49},
+    {ad:"Kandil",x:49,y:35},{ad:"Saat",x:69,y:31},{ad:"Saksı",x:79,y:53},{ad:"Peyke",x:75,y:72},{ad:"Kilim",x:50,y:82}],
+ 1:[{ad:"Vitray",x:11,y:24},{ad:"Kaftan",x:14,y:52},{ad:"Sancak",x:22,y:38},{ad:"Mermer levha",x:27,y:64},{ad:"Gölgelik",x:42,y:10},
+    {ad:"Avize",x:50,y:21},{ad:"Taht",x:50,y:60},{ad:"Ayna",x:75,y:33},{ad:"Zırh",x:87,y:44},{ad:"Halı",x:90,y:83}],
+ 4:[{ad:"Sandık",x:19,y:72},{ad:"Usturlap",x:13,y:52},{ad:"Pirinç küre",x:26,y:55},{ad:"Çini kemer",x:22,y:7},{ad:"Pencere",x:50,y:17},
+    {ad:"Teleskop",x:48,y:46},{ad:"Sütun",x:80,y:24},{ad:"Şamdan",x:77,y:59},{ad:"Yerküre",x:86,y:54},{ad:"Parke",x:78,y:88}]
+};
+/* "… keşfet" için belirtme halleri (ses uyumu + yumuşama elle) */
+const KESF=["Saray kapısını","Taht odasını","Nakışlı koridoru","Mutfağı","Rasathaneyi","Lale bahçesini","Çifte hamamı","Kütüphaneyi","Fıskiyeli avluyu","Boğaz terasını"];
+const FIIL=["💥 patlatıyor","😮 yutuyor","🦶 eziyor","🌬️ üflüyor","🔥 yakıyor","🚀 fırlatıyor","🧶 sarıyor","💧 eritiyor","🎨 boyuyor","🐭 kemiriyor","🌀 sallıyor","🧊 donduruyor","🪓 ikiye bölüyor","🤸 üstünde zıplıyor","👅 yalıyor","🎈 şişiriyor"];
+function odaSahne(oda,akt,kart,herkes=true,rozet=true){
+  const n=NOKTA[oda];
+  const nok=n.map((p,i)=>(herkes||i===akt)?`<button class="nk ${i===akt?"on":""}${i===akt&&!rozet?" gizli":""}" data-i="${i}" data-n="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="${rozet?`${oda}${i} `:""}${esc(p.ad)}">${rozet?i:""}</button>`:"").join("");
+  let kb="";
+  if(kart&&akt!=null){const p=n[akt],alt=p.y<38;
+    kb=`<div class="kb${alt?" alt":""}" style="left:${Math.min(80,Math.max(20,p.x))}%;top:${p.y}%"><img src="${img(kart.e)}" alt="${esc(kart.p)}"><b>${esc(kart.e)}</b></div>`}
+  return `<div class="stage oda"><img src="saray/d${oda}.jpg" alt="${esc(DURAK[oda].ad)}">${nok}${kb}<span class="rot${n.some(p=>p.x>72&&p.y<22)?" sol":""}" aria-hidden="true">↻ 0→9</span></div>`;
+}
+const adres=(oda,i)=>`<p class="dad"><small>Nokta</small>${oda}${i} · ${esc(NOKTA[oda][i].ad)}</p>`;
+function odaTani(oda,i){
+  OT++;const n=NOKTA[oda];
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" id="gery">‹ Saray</button><div class="bar"><i style="width:${10*(i+1)}%"></i></div></div>
+   <div class="meta"><span>${esc(KESF[oda])} keşfet</span><span>${i+1}/10</span></div>
+   ${odaSahne(oda,i)}${adres(oda,i)}
+   <p class="det">Adres iki basamak: ${oda} = ${esc(DURAK[oda].ad)}, ${i} = odadaki sıra. Kapıdan gir, soldan 0 ile başla, saat yönünde 9'a kadar dön. Noktalara dokunarak gezebilirsin.</p>
+   <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="son">${i<9?"Sonraki nokta ›":"Kart yerleştirmeye geç"}</button></div></div>`;
+  V.querySelectorAll(".nk").forEach(b=>b.onclick=()=>odaTani(oda,+b.dataset.i));
+  $("#gery").onclick=yurAna;$("#onc").onclick=()=>odaTani(oda,i-1);
+  $("#son").onclick=()=>i<9?odaTani(oda,i+1):odaYerlestir(oda);
+  V.scrollTop=0;
+}
+function odaYerlestir(oda){
+  const kart=sec(10,K.filter(c=>c.e.length===2)),sah={};let i=0;
+  const goster=()=>{OT++;const c=kart[i],p=NOKTA[oda][i],fiil=karis(FIIL.slice()).slice(0,3);
+    V.innerHTML=`<div class="play flash">
+     <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${10*(i+1)}%"></i></div></div>
+     <div class="meta"><span>Yerleştir · ${i+1}/10</span><span>sayı: ${kart.slice(0,i+1).map(z=>z.e).join(" ")}</span></div>
+     ${odaSahne(oda,i,c)}${adres(oda,i)}
+     <p class="peg" style="font-size:clamp(24px,6vw,32px)">${esc(c.e)} · ${esc(c.p)}</p>
+     <p class="det">${esc(c.p)}, ${esc(p.ad.toLocaleLowerCase("tr"))} ile ne yapıyor? Sahneyi sen kur; aşağıdaki fiiller yalnızca fikir.</p>
+     <div class="oneri" id="fl">${fiil.map(f=>`<button data-f="${esc(f.replace(/^\S+\s/,""))}">${esc(f)}</button>`).join("")}<button id="yfl" aria-label="Başka fiiller">↻</button></div>
+     <textarea id="sh" placeholder="Örn. ${esc(c.p)} ${esc(p.ad.toLocaleLowerCase("tr"))} … (isteğe bağlı)">${esc(sah[i]||"")}</textarea>
+     <div class="oneri"><button class="duy" data-d="Koku">👃 koku</button><button class="duy" data-d="Ses">👂 ses</button><button class="duy" data-d="Doku">✋ doku</button></div>
+     <p class="ipu" id="ipu"></p>
+     <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="ile">${i<9?"Sonraki nokta ›":"Hatırlamaya geç"}</button></div></div>`;
+    const ta=$("#sh"),ipu=$("#ipu");
+    const durum=()=>{sah[i]=ta.value.trim();const v=/(koku|ses|doku)\s*:/i.test(ta.value);
+      ipu.className="ipu"+(v?" var":"");ipu.textContent=v?"✓ duyu eklendi":"İpucu: en az bir duyu ekle (koku, ses ya da doku).";};
+    const ekle=s=>{ta.value=(ta.value.replace(/\s+$/,"")+s).replace(/^\s+/,"");ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);durum()};
+    ta.oninput=durum;durum();
+    V.querySelectorAll("#fl [data-f]").forEach(b=>b.onclick=()=>ekle(" "+b.dataset.f));
+    $("#yfl").onclick=()=>{sah[i]=ta.value.trim();goster()};
+    V.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>ekle(`${ta.value.trim()?"\n":""}${b.dataset.d}: `));
+    $("#onc").onclick=()=>{i--;goster()};$("#ile").onclick=()=>{i++;i<10?goster():odaHatirla(oda,kart,sah)};
+    V.scrollTop=0;};
+  goster();
+}
+function odaHatirla(oda,kart,sah={}){
+  const ys=karis([...Array(10).keys()]);
+  const ek=karis([...ys.slice(0,3).map(i=>({i,t:"atla"})),...ys.slice(3,6).map(i=>({i,t:"ters"})),
+     ...karis([...Array(9).keys()]).slice(0,2).map(i=>({i,t:"zincir"}))]);
+  const q=[...Array.from({length:10},(_,i)=>({i,t:"sira"})),...ek];
+  test("Oda içi noktalar",q,(x,R,bitti)=>{
+    R.n=q.length;R.bekle=2600;R.bekleOk=1400;R.yine=()=>odaYerlestir(oda);R.ek=`odadaki sayı ${kart.map(c=>c.e).join(" ")}`;
+    const p=NOKTA[oda][x.i],hedef=x.t==="zincir"?x.i+1:x.i,c=kart[hedef],ph=NOKTA[oda][hedef];
+    const fb=(ok,metin,j)=>{const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=(ok?"Doğru · ":"")+metin;
+      if(j!=null&&sah[j])f.insertAdjacentHTML("afterend",`<p class="note" style="white-space:pre-line">Sahnen: ${esc(sah[j])}</p>`)};
+    let sahne,soru;
+    if(x.t==="sira"){sahne=odaSahne(oda,x.i,null,false);soru=`${oda}${x.i} · ${esc(p.ad)}: burada hangi kart vardı?`}
+    else if(x.t==="atla"){sahne=`<div class="stage"><div class="bos"><b>${oda}${x.i}</b><span>Atlamalı tur · ${esc(DURAK[oda].ad)}, sıra ${x.i}</span></div></div>`;soru=`Atlamalı tur · Nokta ${oda}${x.i} hangisi? Orada hangi kart vardı?`}
+    else if(x.t==="ters"){sahne=odaSahne(oda,x.i,null,false,false);soru=`Tersine · Halkadaki nesnenin adresi kaç?`}
+    else{sahne=odaSahne(oda,x.i,kart[x.i]);soru=`Zincir · ${oda}${x.i} ${esc(p.ad)}: ${esc(kart[x.i].e)} ${esc(kart[x.i].p)}. Rotada bir sonraki noktada hangi kart vardı?`}
+    const pp=numpad(2,g=>{
+      if(x.t==="ters"){const dog=`${oda}${x.i}`,ok=g===dog;
+        V.querySelector(".stage").outerHTML=odaSahne(oda,x.i,null,false);
+        fb(ok,`${dog} · ${p.ad}${ok?"":` (yazdığın: ${g})`}`,null);bitti(ok,null);return}
+      const ok=g===c.e;
+      V.querySelector(".stage").outerHTML=odaSahne(oda,hedef,c);
+      fb(ok,`${oda}${hedef} ${ph.ad}: ${c.e} ${c.p}${ok?"":` (yazdığın: ${g})`}`,hedef);bitti(ok,c)},true);
+    V.innerHTML=cerceve(R,q.length,`${sahne}<div class="fb q" id="fb">${soru}</div>${pp.html}`);
+    pp.bagla();
+  });
+}
+
+/* ---------- sayı ↔ sahne ---------- */
+const kok=p=>{const a=[...p.toLocaleLowerCase("tr")];return a.slice(0,Math.min(3,a.length)).join("")};
+function sayiAna(){
+  OT++;const uz=S.bolUz||4;
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Sayı ↔ sahne</span></div>
+   <p class="det">Uzun sayılar kartlarla ezberlenir: sayıyı parçalara böl, her parça bir kart olur, kartları tek bir sahnede buluştur.</p>
+   <button class="m" id="bol"><span class="ic">47|29</span><span><strong>Böl ve sahne kur</strong><span>Sayıyı böl, kartlarla kendi sahneni yaz, sonra sayıyı geri çağır</span></span></button>
+   <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[4,6,8].map(n=>`<button data-n="${n}" class="${n===uz?"on":""}">${n} hane</button>`).join("")}</div>
+   <button class="m" id="ters"><span class="ic">“…”</span><span><strong>Sahneden sayıya</strong><span>Kitaptaki sahne cümlesini oku, içindeki 4 haneli sayıyı bul · 8 soru</span></span></button>
+  </div>`;
+  V.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S.bolUz=+b.dataset.n;kaydet();sayiAna()});
+  $("#bol").onclick=()=>bolBasla(uz);$("#ters").onclick=sahnedenSayi;
+  V.scrollTop=0;
+}
+function bolBasla(uz){
+  const sayi=String(1+Math.floor(Math.random()*9))+Array.from({length:uz-1},()=>Math.floor(Math.random()*10)).join("");
+  bolEkran(sayi,new Set());
+}
+function bolEkran(sayi,kes){
+  OT++;const d=[...sayi];
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" id="gery">‹ Geri</button><div class="bar"><i style="width:33%"></i></div></div>
+   <div class="fb q">1. adım · Sayıyı böl: rakamların arasına dokunup kesik koy.</div>
+   <div class="bol">${d.map((x,i)=>`<b>${x}</b>${i<d.length-1?`<button class="gap ${kes.has(i)?"on":""}" data-i="${i}" aria-label="${i+1}. rakamdan sonra böl"></button>`:""}`).join("")}</div>
+   <p class="note">Her parça bir kart olur: 1 ya da 2 hane (yalnız 100 üç hane). En kısa yol ikişer bölmek: ${d.reduce((a,x,i)=>a+x+(i%2&&i<d.length-1?"-":""),"")}.</p>
+   <div class="fb" id="fb"></div>
+   <div class="acts"><button class="btn" id="iki">İkişer böl</button><button class="btn pri" id="tam">Kartları göster</button></div></div>`;
+  V.querySelectorAll(".gap").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;kes.has(i)?kes.delete(i):kes.add(i);bolEkran(sayi,kes)});
+  $("#iki").onclick=()=>{kes.clear();for(let i=1;i<d.length-1;i+=2)kes.add(i);bolEkran(sayi,kes)};
+  $("#gery").onclick=sayiAna;
+  $("#tam").onclick=()=>{
+    const g=[];let p="";d.forEach((x,i)=>{p+=x;if(kes.has(i)||i===d.length-1){g.push(p);p=""}});
+    const kotu=g.find(z=>!(z.length<=2||z==="100"));
+    if(kotu){const f=$("#fb");f.className="fb r";f.textContent=`"${kotu}" çok uzun: ${kotu.length} haneli kart yok. Araya kesik koy.`;return}
+    sahneKur(sayi,g.map(z=>BY[z]));
+  };
+  V.scrollTop=0;
+}
+function sahneKur(sayi,kart){
+  OT++;
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" id="gery">‹ Böl</button><div class="bar"><i style="width:66%"></i></div></div>
+   <div class="fb q">2. adım · ${sayi.length} haneli sayı = ${kart.length} kart. Hepsini tek sahnede buluştur.</div>
+   <div class="ch k${Math.min(kart.length,4)}">${kart.map(c=>`<div class="kk"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></div>`).join("")}</div>
+   <p class="det">Kartlar sırayla birbirine bir şey yapsın: ${kart.map(c=>esc(c.p)).join(" → ")}. Absürt, hareketli, sesli olsun.</p>
+   <textarea id="sh" placeholder="Örn. ${esc(kart[0].p)}, ${esc(kart[1]?kart[1].p:"…")}${kart[1]?" ile":""} … (isteğe bağlı)"></textarea>
+   <div class="cipk" id="ck"></div>
+   <div class="acts"><button class="btn pri" id="sak">Ezberledim, sakla</button></div></div>`;
+  const sh=$("#sh"),ck=()=>{const t=sh.value.toLocaleLowerCase("tr");$("#ck").innerHTML=t.trim()?kart.map(c=>`<span class="${t.includes(kok(c.p))?"var":""}">${t.includes(kok(c.p))?"✓":"·"} ${esc(c.p)}</span>`).join(""):""};
+  sh.oninput=ck;
+  $("#gery").onclick=()=>bolEkran(sayi,new Set());
+  $("#sak").onclick=()=>bolHatirla(sayi,kart,sh.value.trim());
+  V.scrollTop=0;
+}
+function bolHatirla(sayi,kart,sahne){
+  OT++;
+  const p=numpad(sayi.length,g=>{
+    let j=0;const yanlis=[];kart.forEach(c=>{if(g.slice(j,j+c.e.length)!==c.e)yanlis.push(c);j+=c.e.length});
+    const ok=g===sayi;kart.forEach(c=>not(c.e,!yanlis.includes(c)));if(!ok)titre();
+    sonuc({ad:"Böl ve sahne kur",n:kart.length,dogru:kart.length-yanlis.length,puan:ok?kart.length*15:(kart.length-yanlis.length)*5,kacan:yanlis,
+      ek:ok?`${sayi} kusursuz`:`doğrusu ${sayi}, sen ${g}`,yine:()=>bolBasla(sayi.length)});
+  },true);
+  V.innerHTML=`<div class="play flash"><div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:100%"></i></div></div>
+   <div class="fb q">3. adım · Sahneyi gözünün önüne getir ve sayıyı yaz.</div>
+   ${sahne?`<p class="det">Sahnen gizlendi. Kartlar sırayla ne yapıyordu?</p>`:`<p class="det">${kart.length} kart vardı. Sahneyi baştan sona oynat.</p>`}${p.html}</div>`;
+  p.bagla();V.scrollTop=0;
+}
+function sahnedenSayi(){
+  const havuz=K.filter((c,i)=>c.e.length===2&&c.e!=="99"&&K[i+1]&&K[i+1].e.length===2);
+  const q=karis(havuz.slice()).slice(0,8).map(c=>({c,n:K[K.indexOf(c)+1]}));
+  test("Sahneden sayıya",q,(x,R,bitti)=>{
+    R.n=q.length;R.yine=sahnedenSayi;R.bekle=4200;R.bekleOk=1800;
+    const cevap=x.c.e+x.n.e;
+    const p=numpad(4,g=>{const ok=g===cevap;
+      const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=`${ok?"Doğru · ":""}${cevap} = ${x.c.p} ${x.c.e} + ${x.n.p} ${x.n.e}${ok?"":` (yazdığın: ${g})`}`;
+      $("#ac").innerHTML=[x.c,x.n].map(c=>`<div class="kk"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></div>`).join("");
+      if(!ok)not(x.n.e,false);bitti(ok,x.c)},true);
+    V.innerHTML=cerceve(R,q.length,`<div class="stage"><div class="sah">“${esc(x.c.s)}”</div></div>
+     <div class="fb q" id="fb">Cümlede iki kart saklı. Dört haneli sayıyı tuşla.</div><div class="ch k2" id="ac"></div>${p.html}
+     <p class="note">Cümlenin öznesi ilk kart; ikinci kart cümlede adıyla ya da tarifiyle geçer (dut salkımı → Dut).</p>`);
+    p.bagla();
+  });
+}
+
+$("#ev").onclick=anasayfa;
+V.addEventListener("click",e=>{if(e.target.closest("[data-cik]"))anasayfa()});
+const basla=d=>{yukle(d);fetch("veri.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  K=j.kartlar;AL=j.alfabe;K.forEach(c=>BY[c.e]=c);ust();anasayfa();
+}).catch(e=>{V.innerHTML=`<p class="note">Kartlar yüklenemedi (${esc(e.message)}). Sayfayı yenileyin.</p>`})};
+window.claude?.hot?.ready?window.claude.hot.ready(basla):basla(window.claude?.hot?.data??null);
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
