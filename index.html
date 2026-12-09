@@ -363,20 +363,35 @@ const sesYukle=()=>{try{SESLER=speechSynthesis.getVoices().filter(v=>/^tr/i.test
 if(SES){sesYukle();try{speechSynthesis.addEventListener("voiceschanged",sesYukle)}catch(e){speechSynthesis.onvoiceschanged=sesYukle}}
 const trSes=()=>SESLER.find(v=>v.name===S.sesAd)||SESLER.find(v=>v.localService)||SESLER[0]||null;
 const soyle=e=>/^0\d$/.test(e)?"sıfır "+(e[1]==="0"?"sıfır":e[1]):e;
-function sesDur(){if(SES)speechSynthesis.cancel();document.querySelectorAll(".ses.on").forEach(b=>b.classList.remove("on"))}
+/* cihazda Türkçe ses yoksa (ör. ana ekrana kurulu uygulama) hazır kayıtlar (ses/, Piper) çalınır */
+let LISTE=null,CAL=null;
+const listeAl=()=>LISTE?Promise.resolve(LISTE):fetch("ses/liste.json").then(r=>r.json()).then(j=>LISTE=j).catch(()=>({}));
+const sesKaynak=()=>S.sesKay==="dosya"||!SES||!trSes()?"dosya":"cihaz";
+function sesDur(){if(SES)speechSynthesis.cancel();if(CAL){CAL.pause();CAL=null}document.querySelectorAll(".ses.on").forEach(b=>b.classList.remove("on"))}
 function oku(t,btn){
-  if(!SES||!t)return;sesDur();
+  if(!t)return;sesDur();
+  const bit=()=>btn&&btn.classList.remove("on");if(btn)btn.classList.add("on");
+  if(sesKaynak()==="dosya"){
+    const a=new Audio();CAL=a;a.onended=a.onerror=bit;
+    listeAl().then(L=>{if(CAL!==a)return;const f=L[t];
+      if(!f){bit();if(SES)return cihazOku(t,btn);return}
+      a.src="ses/"+f;a.playbackRate=(S.sesHiz||.95)/.95;a.play().catch(bit)});
+    return;
+  }
+  cihazOku(t,btn);
+}
+function cihazOku(t,btn){
   const u=new SpeechSynthesisUtterance(t),v=trSes();u.lang=v?v.lang:"tr-TR";if(v)u.voice=v;u.rate=S.sesHiz||.95;
   if(btn){btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on")}
   speechSynthesis.speak(u);
 }
-const sesBtn=t=>SES?`<button class="ses" data-t="${esc(t)}" aria-label="Sesli oku" title="Sesli oku">🔊</button>`:"";
+const sesBtn=t=>`<button class="ses" data-t="${esc(t)}" aria-label="Sesli oku" title="Sesli oku">🔊</button>`;
 function sesKutu(){
-  if(!SES)return `<div class="bilgi"><h3>Sesli okuma</h3><p>Bu tarayıcı sesli okumayı desteklemiyor. Chrome ya da Safari'de çalışır.</p></div>`;
-  const v=trSes(),hz=S.sesHiz||.95;
+  const v=SES?trSes():null,hz=S.sesHiz||.95,dosya=sesKaynak()==="dosya";
   return `<div class="bilgi" id="sesk"><h3>Sesli okuma</h3>
-   <p>${v?`Türkçe ses: <b>${esc(v.name)}</b>`:"Bu cihazda Türkçe ses bulunamadı; okuma başka dilin aksanıyla olabilir. Telefon ayarlarında <b>Metin okuma (TTS)</b> bölümünden Türkçe dil paketini yükleyebilirsin."}</p>
-   ${SESLER.length>1?`<select id="sesad" style="min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 8px;font:inherit">${SESLER.map(x=>`<option ${x===v?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:""}
+   ${v?`<div class="seg" style="grid-template-columns:1fr 1fr"><button data-kay="cihaz" class="${dosya?"":"on"}">Cihazın sesi</button><button data-kay="dosya" class="${dosya?"on":""}">Hazır kayıt</button></div>`:""}
+   <p>${dosya?`Hazır Türkçe kayıtlar çalınıyor; internetsiz de çalışır.${v?"":" (Bu uygulamada cihazın kendi okuma sesine erişilemiyor.)"}`:`Türkçe ses: <b>${esc(v.name)}</b>`}</p>
+   ${!dosya&&SESLER.length>1?`<select id="sesad" style="min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:0 8px;font:inherit">${SESLER.map(x=>`<option ${x===v?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`:""}
    <div class="seg" style="grid-template-columns:repeat(3,1fr)">${[[.8,"Yavaş"],[.95,"Normal"],[1.15,"Hızlı"]].map(([r,a])=>`<button data-hz="${r}" class="${Math.abs(hz-r)<.01?"on":""}">${a}</button>`).join("")}</div>
    <label class="chk"><input type="checkbox" id="sesoto" ${S.sesOto?"checked":""}> Kart çevrilince kendiliğinden oku</label>
    <div class="acts"><button class="btn ses" style="width:auto;height:auto;border-radius:12px;font-size:17px;margin:0;flex:1" data-t="${esc(BY["47"]?kartMetni(BY["47"]):"Merhaba, Hafıza Sarayı.")}">🔊 Dene</button></div></div>`;
@@ -384,6 +399,7 @@ function sesKutu(){
 function sesBagla(){
   const k=$("#sesk");if(!k)return;
   const ad=$("#sesad");if(ad)ad.onchange=()=>{S.sesAd=ad.value;kaydet()};
+  k.querySelectorAll("[data-kay]").forEach(b=>b.onclick=()=>{S.sesKay=b.dataset.kay;kaydet();sesDur();k.outerHTML=sesKutu();sesBagla()});
   k.querySelectorAll("[data-hz]").forEach(b=>b.onclick=()=>{S.sesHiz=+b.dataset.hz;kaydet();k.querySelectorAll("[data-hz]").forEach(z=>z.classList.toggle("on",z===b))});
   $("#sesoto").onchange=e=>{S.sesOto=e.target.checked;kaydet()};
 }
