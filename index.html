@@ -371,7 +371,7 @@ const GKEY=KEY+"-giden";
 const giden=()=>{try{return JSON.parse(localStorage.getItem(GKEY)||"[]")}catch(e){return[]}};
 const gidenYaz=a=>{try{a.length?localStorage.setItem(GKEY,JSON.stringify(a)):localStorage.removeItem(GKEY)}catch(e){}};
 async function gonder(m){
-  const b=new URLSearchParams({"entry.918216032":m.mesaj,"entry.394113037":m.isim||""});
+  const b=new URLSearchParams({"entry.918216032":m.mesaj,"entry.394113037":m.isim||"","entry.334294415":m.eposta||""});
   await fetch(FORM,{method:"POST",mode:"no-cors",body:b});
 }
 async function bekleyenleriGonder(){
@@ -386,17 +386,19 @@ function mesaj(){
    <p class="det">Önerin, beğenmediğin bir şey, bir hata ya da eklenmesini istediğin bir özellik… Mesajını yalnız oyunun tasarımcısı okur; başka kimse göremez.</p>
    <textarea id="mt" maxlength="2000" style="min-height:140px" placeholder="Mesajını yaz…"></textarea>
    <input id="mi" type="text" maxlength="60" placeholder="İsmin (isteğe bağlı)" style="width:100%;min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:0 12px;font:inherit">
+   <input id="me" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Cevap istersen e-posta adresin (isteğe bağlı)" style="width:100%;min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:0 12px;font:inherit">
    <div class="fb" id="fb"></div>
    <div class="acts"><button class="btn pri" id="gon">Gönder</button></div>
-   <p class="note">Gönderirken yalnız yazdıkların gider; ilerlemen ya da cihaz bilgin gönderilmez.</p></div>`;
+   <p class="note">Gönderirken yalnız yazdıkların gider; ilerlemen ya da cihaz bilgin gönderilmez. E-posta adresini yazarsan yalnız tasarımcı görür ve sana cevap verebilir.</p></div>`;
   const fb=(ok,t)=>{const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=t};
   $("#mi").value=S.isim||"";
   $("#gon").onclick=async()=>{
-    const m={mesaj:$("#mt").value.trim(),isim:$("#mi").value.trim()};
+    const m={mesaj:$("#mt").value.trim(),isim:$("#mi").value.trim(),eposta:$("#me").value.trim()};
     if(m.mesaj.length<3){fb(false,"Önce bir mesaj yaz.");return}
+    if(m.eposta&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.eposta)){fb(false,"E-posta adresi eksik görünüyor; düzelt ya da boş bırak.");return}
     S.isim=m.isim;kaydet();const b=$("#gon");b.disabled=true;b.textContent="Gönderiliyor…";
     try{if(!navigator.onLine)throw new Error("çevrimdışı");await gonder(m);
-      V.querySelector(".play").innerHTML=`<div class="res"><div class="score" style="font-size:72px">✓</div><p class="scene">Mesajın gönderildi, teşekkürler!</p><div class="acts"><button class="btn" data-cik>Duvara dön</button><button class="btn pri" id="yeni">Yeni mesaj</button></div></div>`;
+      V.querySelector(".play").innerHTML=`<div class="res"><div class="score" style="font-size:72px">✓</div><p class="scene">Mesajın gönderildi, teşekkürler!${m.eposta?` Cevap ${esc(m.eposta)} adresine gelecek.`:""}</p><div class="acts"><button class="btn" data-cik>Duvara dön</button><button class="btn pri" id="yeni">Yeni mesaj</button></div></div>`;
       $("#yeni").onclick=mesaj;
     }catch(e){gidenYaz([...giden(),m]);
       V.querySelector(".play").innerHTML=`<div class="res"><div class="score" style="font-size:72px">⏳</div><p class="scene">Şu an internet yok gibi. Mesajın saklandı; bağlantı gelince kendiliğinden gönderilecek.</p><div class="acts"><button class="btn" data-cik>Duvara dön</button></div></div>`}
