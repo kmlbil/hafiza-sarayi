@@ -188,6 +188,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .yliste{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .yliste li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);font-size:14px}
 .yliste b{font:400 20px/1 "DM Serif Display",serif;min-width:52px}.yliste i{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.ornek{margin:10px 0}.ornek ol{padding-left:20px;margin:8px 0}.ornek li{margin:6px 0;font-size:15px;line-height:1.45}.ornek .ch{margin:8px 0 4px}
 .m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
 .m.bitti .ic{background:var(--tur)!important;color:#fff!important}
 .bilgi{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:8px}
@@ -1186,6 +1187,28 @@ const yilKutu=x=>(yD()[x.id]||{}).b||0;
 function yilNot(x,ok){const D=yD(),o=D[x.id]||{b:0};D[x.id]={b:ok?Math.min(4,o.b+1):Math.max(0,o.b-2),t:bugun()};if(ok)gunluk();kaydet()}
 const yilVade=(d=DS)=>{const g=bugun(),D=S[d.k]||{};return d.L.filter(x=>{const r=D[x.id];return r&&gunFark(r.t,g)>=ARA[r.b]})};
 const yilYeni=()=>DS.L.filter(x=>!yD()[x.id]);
+/* adım adım örnek: bir yıl nasıl ezberlenir */
+const YORNEK={
+ tarih:{y:"1453",o:"İstanbul'un fethi",bag:"fetih → gemiler, surlar",
+  sahne:"Fatih'in gemileri karadan yürütülürken onları kızaklar değil, otoyoldan sapmış devasa bir <b>Tır</b> çekiyor. Surlar yıkılınca bir bilim insanı tozundan bir tutam alıp mikroskobun cam <b>Lam</b>ına koyuyor ve inceliyor.",
+  geri:"“İstanbul'un fethi” → gemileri çeken Tır, tozu inceleyen Lam → 14 ve 53 → <b>1453</b>"},
+ yazar:{y:"1889",o:"Reşat Nuri Güntekin",bag:"Çalıkuşu → minik bir kuş, Feride'nin okulu",
+  sahne:"Çalıkuşu Feride'nin sınıfına kocaman bir <b>Dev</b> giriyor, tavana kafasını çarpıyor. Avucuna konan minicik çalıkuşunu görünce çığlık atıp kaçıyor: Dev'in kuş <b>Fobi</b>si var.",
+  geri:"“Reşat Nuri, Çalıkuşu” → sınıftaki Dev, kuştan korkması yani Fobi → 18 ve 89 → <b>1889</b>"}};
+function yilOrnek(){
+  const k=DS===DESTE.yazar?"yazar":"tarih",o=YORNEK[k],a=BY[o.y.slice(0,2)],b=BY[o.y.slice(2)];
+  const acik=!Object.keys(yD()).length;
+  return `<details class="rehber ornek" ${acik?"open":""}><summary>Örnek: ${o.y} nasıl ezberlenir?</summary>
+   <ol>
+    <li><b>Böl:</b> ${o.y} → <b>${o.y.slice(0,2)}</b> | <b>${o.y.slice(2)}</b>. Her yıl tam iki kart.</li>
+    <li><b>Kartları bul:</b> ${a.e} = ${esc(a.p)} (${esc(a.t)}), ${b.e} = ${esc(b.p)} (${esc(b.t)}).
+    <div class="ch k2">${[a,b].map(c=>`<div class="kk"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></div>`).join("")}</div></li>
+    <li><b>Kancayı seç:</b> ${esc(o.o)} denince akla gelen bir şey: ${esc(o.bag)}.</li>
+    <li><b>Sahneyi kur:</b> ${o.sahne}</li>
+    <li><b>Geri çağır:</b> ${o.geri}</li>
+   </ol>
+   <p class="note">İpuçları: önce gelen kart sahnede önce görünsün. Abart, hareket kat, bir ses ekle. Kartı olayın kendi nesnesine dokundur; sahne ne kadar tuhafsa o kadar kalıcı olur. Birkaç saniye gözünü kapayıp sahneyi izle.</p></details>`;
+}
 function yilAna(d){
   if(typeof d==="string")DS=DESTE[d];S.yDeste=DS===DESTE.yazar?"yazar":"tarih";
   OT++;const v=yilVade().length,y=yilYeni().length,bil=DS.L.filter(x=>yilKutu(x)>=2).length;
@@ -1194,6 +1217,7 @@ function yilAna(d){
    <div class="yilb">14<span>|</span>53</div>
    <div class="seg" role="tablist">${Object.entries(DESTE).map(([k,d])=>{const n=yilVade(d).length;return `<button data-d="${k}" class="${d===DS?"on":""}">${d===DESTE.tarih?"Tarih":"Yazarlar"}${n?` · ${n}`:""}</button>`}).join("")}</div>
    <p class="det">Her yıl iki karttır: <b>1453</b> = <b>14</b> ${esc(BY["14"].p)} + <b>53</b> ${esc(BY["53"].p)}. ${DS===DESTE.yazar?"Yazarı":"Olayı"} bu iki kartla tek bir sahnede buluştur; sahneyi hatırlayınca yıl kendiliğinden gelir.</p>
+   ${yilOrnek()}
    <button class="m" id="yo"><span class="ic">+</span><span><strong>Öğren</strong><span>${y?`Sıradaki ${Math.min(8,y)} yeni ${DS.bir}`:`Hepsini gördün · karışık 8 ${DS.bir}`}</span></span></button>
    <button class="m ${v?"due":""}" id="ys"><span class="ic">${v||"?"}</span><span><strong>Sına</strong><span>${v?`${v} ${DS.bir} için tekrar zamanı geldi`:`${DS===DESTE.yazar?"Yazardan yıla, yıldan yazara":"Olaydan yıla, yıldan olaya"} · 10 soru`}</span></span></button>
    <p class="det">${DS.ad}: ${bil}/${DS.L.length} ${DS.bir} “iyi” kutusunda.</p>
