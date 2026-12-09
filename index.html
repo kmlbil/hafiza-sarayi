@@ -165,6 +165,17 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .evr .ok2{display:grid;gap:2px}.evr .ok2 button{height:21px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:11px;padding:0}
 .evr .ipu{grid-column:2/-1;font-size:12px;color:var(--soft);margin:-4px 0 0}
 .tema{border:1px solid var(--line);background:var(--panel);border-radius:10px;width:40px;height:40px;padding:0;font-size:18px;line-height:1;flex:none}
+.m[data-m=yol] .ic{background:#2f7d4f;color:#fff;font-size:15px}
+.yol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.yol li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel)}
+.yol li.simdi{border:2px solid var(--tur);box-shadow:0 0 0 3px color-mix(in srgb,var(--tur) 15%,transparent)}
+.yol li.tamam{opacity:.78}
+.yol .bas{display:flex;align-items:center;gap:10px}.yol .no{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--tile);color:var(--ink)}
+.yol li.tamam .no{background:#2f7d4f;color:#fff}.yol li.simdi .no{background:var(--tur);color:#fff}
+.yol h3{margin:0;font-size:16px;flex:1}.yol .et{font-size:12px;font-weight:700;color:var(--tur)}.yol li.tamam .et{color:#2f7d4f}
+.yol p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.yol .cb{height:8px;border-radius:5px;background:var(--tile);margin-top:8px;overflow:hidden}.yol .cb i{display:block;height:100%;background:var(--tur)}.yol li.tamam .cb i{background:#2f7d4f}
+.yol .btn{margin-top:10px;width:100%}
 .m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
 .m.bitti .ic{background:var(--tur)!important;color:#fff!important}
 .bilgi{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:8px}
@@ -259,6 +270,7 @@ function anasayfa(){
     <div class="wl"><span>Bir çiniye dokun, kartı aç</span><span class="key"><i style="background:var(--tile)"></i>yeni <i style="background:var(--tur)"></i>iyi <i style="background:var(--cor)"></i>usta</span></div>
    </section>
    <section class="modes">
+    ${yolDugme()}
     ${tekrarDugme()}
     <button class="m" data-m="kart"><span class="ic">Aa</span><span><strong>Kartlar</strong><span>Görsel, kelime ve sahneyle çalış</span></span></button>
     <button class="m" data-m="sg"><span class="ic">47</span><span><strong>Sayı → görsel</strong><span>Sayıyı gör, doğru görseli seç · 10 soru</span></span></button>
@@ -271,7 +283,7 @@ function anasayfa(){
     <button class="m" data-m="msj"><span class="ic">💬</span><span><strong>Tasarımcıya yaz</strong><span>Öneri, hata, istek · yalnız tasarımcı okur</span></span></button>
    </section></div>`;
   V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
-  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
+  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({yol,tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
   V.scrollTop=0;
 }
 
@@ -308,6 +320,7 @@ function test(ad,sorular,ciz){
 function cerceve(R,n,ic){return `<div class="play flash"><div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${100*R.i/n}%"></i></div></div>
  <div class="meta"><span>${R.ad} · ${R.i+1}/${n}</span><span>${R.seri>1?`seri ×${R.seri} · `:""}${R.puan} puan${R.ceza?` <span class="ceza">−${R.ceza}</span>`:""}</span></div>${ic}</div>`}
 function sonuc(R){
+  if(R.n){S.rek=S.rek||{};const o=S.rek[R.ad];if(!o||R.dogru/R.n>o.d/o.n)S.rek[R.ad]={d:R.dogru,n:R.n}}
   if(R.dogru===R.n)titre("kusursuz");else if(!R.test)titre("yanlis");
   S.xp+=R.puan;gunluk();kaydet();ust();
   V.innerHTML=`<div class="play res flash"><p class="det">${esc(R.ad)}</p><div class="score">${R.dogru}/${R.n}</div>
@@ -421,6 +434,47 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 document.addEventListener("visibilitychange",()=>{if(document.hidden)sesDur()});
 
 /* ---------- günlük tekrar ---------- */
+/* ---------- öğrenme yolu: aşamalar, mevcut ilerlemeden hesaplanır ---------- */
+const oran=ad=>{const r=(S.rek||{})[ad];return r?r.d/r.n:0};
+const iyi=f=>K.filter(c=>f(c.e)&&kutu(c.e)>=2).length;
+function asamalar(){
+  const say=f=>K.filter(c=>f(c.e)).length;
+  const ilk=e=>e.length===1||(e.length===2&&e[0]==="0"),orta=e=>e.length===2&&e>="10"&&e<="49",son=e=>(e.length===2&&e>="50")||e==="100";
+  const turEn=Math.max(0,...Object.values(S.tur||{}));
+  const usta=K.filter(c=>kutu(c.e)>=4).length;
+  return [
+   {ad:"Rakam alfabesi",ne:"Her rakamın bir harfi var: 0 S/Z, 1 T/D, 2 N… Sistemin temeli bu.",olcut:"Alfabe testinde en az 14/16",v:Math.round(oran("Alfabe")*16),h:14,top:16,git:()=>hatirlat(0),dug:"Harf hatırlatma",git2:alfabe,dug2:"Alfabe testi"},
+   {ad:"İlk 20 kart · 0–9 ve 00–09",ne:"Tek rakamlar ve sıfırla başlayanlar. Kartı aç, görseli ve sahneyi zihninde canlandır.",olcut:"20 kartın 18'i en az “iyi” kutusunda",v:iyi(ilk),h:18,top:say(ilk),git:()=>kartlar(sec(15,K.filter(c=>ilk(c.e))),0),dug:"Bu kartlarla çalış"},
+   {ad:"Kartlar 10–49",ne:"40 kart. Önce onlar basamağının harfini düşün: 4x kartları hep R ile başlar.",olcut:"40 kartın 36'sı en az “iyi”",v:iyi(orta),h:36,top:say(orta),git:()=>kartlar(sec(15,K.filter(c=>orta(c.e))),0),dug:"Bu kartlarla çalış"},
+   {ad:"Kartlar 50–100",ne:"Son 51 kart. Bitince 00'dan 99'a her sayının bir görseli olur.",olcut:"51 kartın 46'sı en az “iyi”",v:iyi(son),h:46,top:say(son),git:()=>kartlar(sec(15,K.filter(c=>son(c.e))),0),dug:"Bu kartlarla çalış"},
+   {ad:"Saray: 10 durak",ne:"Kartları sarayın 10 durağına yerleştir, sonra sarayı gezip geri çağır.",olcut:"Saray yürüyüşü 2'de en az 13/15",v:Math.round(oran("Saray yürüyüşü 2")*15),h:13,top:15,git:yurAna,dug:"Saray yürüyüşü"},
+   {ad:"Saray: 100 nokta",ne:"Her odada 10 nesne: 100 adreslik saray. Büyük tur ile odaları art arda dolaş.",olcut:"Büyük turda tek seferde 90 nokta",v:turEn,h:90,top:100,git:turSec,dug:"Büyük tur"},
+   {ad:"Uzun sayılar",ne:"Sayıyı kartlara böl, kartları bir sahnede buluştur, sonra geri çağır.",olcut:"Böl ve sahne kur'da 8 haneyi kusursuz",v:Math.min(8,S.bolRek||0),h:8,top:8,git:sayiAna,dug:"Sayı ↔ sahne"},
+   {ad:"Kalıcılık",ne:"Kartlar uzun süreli belleğe geçsin: her gün tekrar, kutular 4'e (usta) çıksın.",olcut:`${K.length} kartın 100'ü “usta” · günlük seri ${S.seri||0} gün`,v:usta,h:100,top:K.length,git:tekrar,dug:"Bugünün tekrarı"}
+  ];
+}
+function simdikiAsama(){const A=asamalar();const i=A.findIndex(a=>a.v<a.h);return {A,i:i<0?A.length:i}}
+function yolDugme(){
+  const {A,i}=simdikiAsama();
+  if(i>=A.length)return `<button class="m" data-m="yol"><span class="ic">★</span><span><strong>Öğrenme yolu tamam</strong><span>8 aşamanın hepsi bitti · tekrarla taze tut</span></span></button>`;
+  const a=A[i];
+  return `<button class="m" data-m="yol"><span class="ic">${i+1}/8</span><span><strong>Öğrenme yolu · ${esc(a.ad)}</strong><span>${a.v}/${a.h} · ${esc(a.olcut)}</span></span></button>`;
+}
+function yol(){
+  OT++;const {A,i}=simdikiAsama();
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Öğrenme yolu</span></div>
+   <p class="det">${i>=A.length?"Sekiz aşamanın hepsini geçtin. Artık iş tekrarla taze tutmak.":`<b>${i+1}. aşamadasın:</b> ${esc(A[i].ad)}. Aşamalar sırayla açılmaz; istediğine çalışabilirsin, ama bu sıra en kolay yol.`}</p>
+   <ol class="yol">${A.map((a,j)=>{const d=j<i||a.v>=a.h?"tamam":j===i?"simdi":"";
+     return `<li class="${d}"><div class="bas"><span class="no">${d==="tamam"?"✓":j+1}</span><h3>${esc(a.ad)}</h3><span class="et">${d==="tamam"?"tamam":d==="simdi"?"şimdi buradasın":""}</span></div>
+      <p>${esc(a.ne)}</p><p><b>Hedef:</b> ${esc(a.olcut)} · şu an <b>${a.v}</b>${a.top!==a.h?` / ${a.top}`:` / ${a.h}`}</p>
+      <div class="cb"><i style="width:${Math.min(100,100*a.v/a.h)}%"></i></div>
+      ${d==="simdi"?`<div class="acts"><button class="btn pri" data-y="${j}">${esc(a.dug)}</button>${a.git2?`<button class="btn" data-y2="${j}">${esc(a.dug2)}</button>`:""}</div>`:d===""?`<button class="btn" data-y="${j}">${esc(a.dug)}</button>`:""}</li>`}).join("")}</ol>
+   <p class="note">“İyi” kutu: kartı en az iki kez üst üste bildin. “Usta”: dört kez, aralıklarla.</p></div>`;
+  V.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>A[+b.dataset.y].git());
+  V.querySelectorAll("[data-y2]").forEach(b=>b.onclick=()=>A[+b.dataset.y2].git2());
+  V.scrollTop=0;
+}
 function tekrarDugme(){
   const v=vadeli().length,y=yeniler().length;rozet(v);
   if(v)return `<button class="m due" data-m="tek"><span class="ic">${v}</span><span><strong>Bugünün tekrarı</strong><span>${v} kartın tekrar zamanı geldi · ${Math.min(v,20)} soru</span></span></button>`;
@@ -556,6 +610,8 @@ function birlestir(a,b){
   for(const[e,v]of Object.entries(b.t||{}))if(!m.t[e]||v>m.t[e])m.t[e]=v;
   for(const[k,v]of Object.entries(b.tur||{}))m.tur[k]=Math.max(m.tur[k]||0,v);
   m.xp=Math.max(a.xp||0,b.xp||0);m.enIyi=Math.max(a.enIyi||2,b.enIyi||2);
+  m.rek={...(a.rek||{})};for(const[k,v]of Object.entries(b.rek||{})){const o=m.rek[k];if(!o||v.d/v.n>o.d/o.n)m.rek[k]=v}
+  m.bolRek=Math.max(a.bolRek||0,b.bolRek||0);
   if((b.gun||"")>(a.gun||"")){m.gun=b.gun;m.seri=b.seri}else if(b.gun===a.gun)m.seri=Math.max(a.seri||0,b.seri||0);
   const dolu=x=>Array.isArray(x)&&x.some(d=>d.ad&&d.ad.trim());if(!dolu(a.ev)&&dolu(b.ev))m.ev=b.ev;
   return m;
@@ -1084,7 +1140,7 @@ function bolHatirla(sayi,kart,sahne){
   OT++;
   const p=numpad(sayi.length,g=>{
     let j=0;const yanlis=[];kart.forEach(c=>{if(g.slice(j,j+c.e.length)!==c.e)yanlis.push(c);j+=c.e.length});
-    const ok=g===sayi;kart.forEach(c=>not(c.e,!yanlis.includes(c)));
+    const ok=g===sayi;kart.forEach(c=>not(c.e,!yanlis.includes(c)));if(ok)S.bolRek=Math.max(S.bolRek||0,sayi.length);
     sonuc({ad:"Böl ve sahne kur",n:kart.length,dogru:kart.length-yanlis.length,puan:ok?kart.length*15:(kart.length-yanlis.length)*5,kacan:yanlis,
       ek:ok?`${sayi} kusursuz`:`doğrusu ${sayi}, sen ${g}`,yine:()=>bolBasla(sayi.length)});
   },true);
