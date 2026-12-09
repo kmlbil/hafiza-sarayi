@@ -188,6 +188,11 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .yliste{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .yliste li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel);font-size:14px}
 .yliste b{font:400 20px/1 "DM Serif Display",serif;min-width:52px}.yliste i{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.hafta{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:130px;margin:14px 0 4px}
+.gs{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}.gs i{width:70%;background:var(--tur);border-radius:5px 5px 2px 2px}.gs b{font-size:12px;font-weight:600}.gs.bu b{color:var(--cob)}
+.ozk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.ozk div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel)}
+.ozk b{display:block;font:400 26px/1.1 "DM Serif Display",serif}.ozk span{font-size:13px;color:var(--mut)}.art{color:#2e8b57;font-weight:700}.eks{color:var(--cor);font-weight:700}
+.uliste li span b{font:600 15px/1.2 inherit;min-width:0;margin-right:6px}
 .ornek{margin:10px 0}.ornek ol{padding-left:20px;margin:8px 0}.ornek li{margin:6px 0;font-size:15px;line-height:1.45}.ornek .ch{margin:8px 0 4px}
 .m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
 .m.bitti .ic{background:var(--tur)!important;color:#fff!important}
@@ -285,19 +290,21 @@ function anasayfa(){
    <section class="modes">
     ${yolDugme()}
     ${tekrarDugme()}
+    ${ozetDugme()}
     <button class="m" data-m="kart"><span class="ic">Aa</span><span><strong>Kartlar</strong><span>Görsel, kelime ve sahneyle çalış</span></span></button>
     <button class="m" data-m="sg"><span class="ic">47</span><span><strong>Sayı → görsel</strong><span>Sayıyı gör, doğru görseli seç · 10 soru</span></span></button>
     <button class="m" data-m="gs"><span class="ic">?</span><span><strong>Görsel → sayı</strong><span>Görseli gör, sayıyı tuşla · 10 soru</span></span></button>
     <button class="m" data-m="yur"><span class="ic">↝</span><span><strong>Saray yürüyüşü</strong><span>10 durağa kart yerleştir, sonra sarayı gezip geri çağır</span></span></button>
     <button class="m" data-m="say"><span class="ic">47|29</span><span><strong>Sayı ↔ sahne</strong><span>Uzun sayıyı böl, kartlarla sahne kur · ya da sahneden sayıyı bul</span></span></button>
     <button class="m" data-m="yil"><span class="ic">1453</span><span><strong>Yıl ezberi</strong><span>Tarihî olaylar (${YILLAR.length}) ve Türk yazarların doğum yılları (${YAZARLAR.length})${(()=>{const n=yilVade(DESTE.tarih).length+yilVade(DESTE.yazar).length;return n?` · ${n} tekrar bekliyor`:""})()}</span></span></button>
+    <button class="m" data-m="ulk"><span class="ic">🌍</span><span><strong>Ülkeler</strong><span>100 ülke ve başkenti${(()=>{const n=ulkVade().length;return n?` · ${n} tekrar bekliyor`:""})()}</span></span></button>
     <button class="m" data-m="alf"><span class="ic">Ş</span><span><strong>Alfabe</strong><span>Harften rakama, rakamdan harfe · 16 soru</span></span></button>
     <button class="m" data-m="hat"><span class="ic">3→m</span><span><strong>Harf hatırlatma</strong><span>Her rakam bir harfe benzer: 10 şekil kartı</span></span></button>
     <button class="m" data-m="yed"><span class="ic">⇅</span><span><strong>Uygulama · ses · titreşim · yedek</strong><span>${yedekNot()}</span></span></button>
     <button class="m" data-m="msj"><span class="ic">💬</span><span><strong>Tasarımcıya yaz</strong><span>Öneri, hata, istek · yalnız tasarımcı okur</span></span></button>
    </section></div>`;
   V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
-  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({yol,yil:()=>yilAna(S.yDeste||"tarih"),tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
+  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({yol,oz:haftaOzet,ulk:()=>ulkAna(),yil:()=>yilAna(S.yDeste||"tarih"),tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
   V.scrollTop=0;
 }
 
@@ -336,7 +343,7 @@ function cerceve(R,n,ic){return `<div class="play flash"><div class="top"><butto
 function sonuc(R){
   if(R.n){S.rek=S.rek||{};const o=S.rek[R.ad];if(!o||R.dogru/R.n>o.d/o.n)S.rek[R.ad]={d:R.dogru,n:R.n}}
   if(R.dogru===R.n)titre("kusursuz");else if(!R.test)titre("yanlis");
-  S.xp+=R.puan;gunluk();kaydet();ust();
+  S.xp+=R.puan;gunluk();gunKayit(R);kaydet();ust();
   V.innerHTML=`<div class="play res flash"><p class="det">${esc(R.ad)}</p><div class="score">${R.dogru}/${R.n}</div>
    <p class="scene">+${R.puan} puan${R.ek?` · ${R.ek}`:""}</p>${R.ceza?`<p class="note">Yanlışlar için −${R.ceza} puan düşüldü (yanlış başına 5).</p>`:""}
    ${R.kacan.length?`<p class="det">Tekrar bakılacak kartlar</p><div class="miss">${R.kacan.map((c,j)=>`<button data-j="${j}"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></button>`).join("")}</div>`:`<p class="det">Hiç kaçırmadın.</p>`}
@@ -636,7 +643,8 @@ function birlestir(a,b){
   m.xp=Math.max(a.xp||0,b.xp||0);m.enIyi=Math.max(a.enIyi||2,b.enIyi||2);
   m.rek={...(a.rek||{})};for(const[k,v]of Object.entries(b.rek||{})){const o=m.rek[k];if(!o||v.d/v.n>o.d/o.n)m.rek[k]=v}
   m.bolRek=Math.max(a.bolRek||0,b.bolRek||0);
-  for(const d of ["yil","yzr"]){m[d]={...(a[d]||{})};for(const[k,v]of Object.entries(b[d]||{})){const o=m[d][k];if(!o||v.t>o.t||(v.t===o.t&&v.b>o.b))m[d][k]=v}}
+  m.gk={...(a.gk||{})};for(const[k,v]of Object.entries(b.gk||{})){const o=m.gk[k];if(!o||(v.s||0)>(o.s||0))m.gk[k]=v}
+  for(const d of ["yil","yzr","ulk"]){m[d]={...(a[d]||{})};for(const[k,v]of Object.entries(b[d]||{})){const o=m[d][k];if(!o||v.t>o.t||(v.t===o.t&&v.b>o.b))m[d][k]=v}}
   m.motor={...(a.motor||{})};for(const[k,v]of Object.entries(b.motor||{}))m.motor[k]=Math.min(m.motor[k]||Infinity,v);
   if((b.gun||"")>(a.gun||"")){m.gun=b.gun;m.seri=b.seri}else if(b.gun===a.gun)m.seri=Math.max(a.seri||0,b.seri||0);
   const dolu=x=>Array.isArray(x)&&x.some(d=>d.ad&&d.ad.trim());if(!dolu(a.ev)&&dolu(b.ev))m.ev=b.ev;
@@ -1265,6 +1273,113 @@ function yilSina(liste){
         const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?`Doğru · ${x.y}: ${x.o}`:`${x.y}: ${x.o}`;cevap(ok)});
     }
   });
+}
+const ULKELER=[["Almanya","Berlin","Avrupa"],["Fransa","Paris","Avrupa"],["İtalya","Roma","Avrupa"],["İspanya","Madrid","Avrupa"],["Portekiz","Lizbon","Avrupa"],["Birleşik Krallık","Londra","Avrupa"],["İrlanda","Dublin","Avrupa"],["Belçika","Brüksel","Avrupa"],["Hollanda","Amsterdam","Avrupa"],["İsviçre","Bern","Avrupa"],["Avusturya","Viyana","Avrupa"],["Polonya","Varşova","Avrupa"],["Çekya","Prag","Avrupa"],["Slovakya","Bratislava","Avrupa"],["Macaristan","Budapeşte","Avrupa"],["Romanya","Bükreş","Avrupa"],["Bulgaristan","Sofya","Avrupa"],["Yunanistan","Atina","Avrupa"],["Arnavutluk","Tiran","Avrupa"],["Kuzey Makedonya","Üsküp","Avrupa"],["Sırbistan","Belgrad","Avrupa"],["Hırvatistan","Zagreb","Avrupa"],["Slovenya","Lübliyana","Avrupa"],["Bosna-Hersek","Saraybosna","Avrupa"],["Danimarka","Kopenhag","Avrupa"],["Norveç","Oslo","Avrupa"],["İsveç","Stockholm","Avrupa"],["Finlandiya","Helsinki","Avrupa"],["İzlanda","Reykjavik","Avrupa"],["Estonya","Tallinn","Avrupa"],["Letonya","Riga","Avrupa"],["Litvanya","Vilnius","Avrupa"],["Ukrayna","Kiev","Avrupa"],["Belarus","Minsk","Avrupa"],["Rusya","Moskova","Avrupa"],["Türkiye","Ankara","Avrupa"],["Malta","Valletta","Avrupa"],["Azerbaycan","Bakü","Asya"],["Gürcistan","Tiflis","Asya"],["Ermenistan","Erivan","Asya"],["Kazakistan","Astana","Asya"],["Özbekistan","Taşkent","Asya"],["Türkmenistan","Aşkabat","Asya"],["Kırgızistan","Bişkek","Asya"],["Tacikistan","Duşanbe","Asya"],["Moğolistan","Ulan Batur","Asya"],["İran","Tahran","Asya"],["Irak","Bağdat","Asya"],["Suriye","Şam","Asya"],["Lübnan","Beyrut","Asya"],["Ürdün","Amman","Asya"],["Suudi Arabistan","Riyad","Asya"],["Katar","Doha","Asya"],["Birleşik Arap Emirlikleri","Abu Dabi","Asya"],["Umman","Maskat","Asya"],["Afganistan","Kâbil","Asya"],["Pakistan","İslamabad","Asya"],["Hindistan","Yeni Delhi","Asya"],["Bangladeş","Dakka","Asya"],["Nepal","Katmandu","Asya"],["Çin","Pekin","Asya"],["Japonya","Tokyo","Asya"],["Güney Kore","Seul","Asya"],["Kuzey Kore","Pyongyang","Asya"],["Tayland","Bangkok","Asya"],["Vietnam","Hanoi","Asya"],["Kamboçya","Phnom Penh","Asya"],["Myanmar","Naypyidaw","Asya"],["Malezya","Kuala Lumpur","Asya"],["Filipinler","Manila","Asya"],["Mısır","Kahire","Afrika"],["Libya","Trablus","Afrika"],["Fas","Rabat","Afrika"],["Sudan","Hartum","Afrika"],["Etiyopya","Addis Ababa","Afrika"],["Kenya","Nairobi","Afrika"],["Nijerya","Abuja","Afrika"],["Gana","Akra","Afrika"],["Senegal","Dakar","Afrika"],["Somali","Mogadişu","Afrika"],["Uganda","Kampala","Afrika"],["Angola","Luanda","Afrika"],["Zimbabve","Harare","Afrika"],["Kamerun","Yaunde","Afrika"],["Kongo Demokratik Cumhuriyeti","Kinşasa","Afrika"],["ABD","Washington","Amerika"],["Kanada","Ottawa","Amerika"],["Meksika","Meksiko","Amerika"],["Küba","Havana","Amerika"],["Kolombiya","Bogota","Amerika"],["Venezuela","Karakas","Amerika"],["Peru","Lima","Amerika"],["Şili","Santiago","Amerika"],["Arjantin","Buenos Aires","Amerika"],["Brezilya","Brasilia","Amerika"],["Uruguay","Montevideo","Amerika"],["Ekvador","Quito","Amerika"],["Jamaika","Kingston","Amerika"],["Avustralya","Kanberra","Okyanusya"],["Yeni Zelanda","Wellington","Okyanusya"]].map(([u,b,k])=>({u,b,k}));
+/* ---------- ülkeler: ülke ↔ başkent ---------- */
+const uD=()=>(S.ulk=S.ulk||{});
+const ulkKutu=x=>(uD()[x.u]||{}).b||0;
+function ulkNot(x,ok){const D=uD(),o=D[x.u]||{b:0};D[x.u]={b:ok?Math.min(4,o.b+1):Math.max(0,o.b-2),t:bugun()};if(ok)gunluk();kaydet()}
+const ulkVade=()=>{const g=bugun(),D=S.ulk||{};return ULKELER.filter(x=>{const r=D[x.u];return r&&gunFark(r.t,g)>=ARA[r.b]})};
+const ulkYeni=()=>ULKELER.filter(x=>!uD()[x.u]);
+function ulkAna(kita){
+  OT++;if(kita!==undefined)S.uKita=kita;const K0=S.uKita||"";
+  const liste=ULKELER.filter(x=>!K0||x.k===K0),v=ulkVade().length,y=ulkYeni().length,bil=ULKELER.filter(x=>ulkKutu(x)>=2).length;
+  const kitalar=["",...new Set(ULKELER.map(x=>x.k))];
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Ülkeler · başkentler</span></div>
+   <p class="det">100 ülke ve başkenti. Ülkeyi gözünde canlandıracağın bir imgeye (bayrak, yemek, ünlü yapı) çevir, başkentin adını da sesi benzeyen bir nesneye. İkisini tek sahnede çarpıştır.</p>
+   <details class="rehber ornek" ${Object.keys(uD()).length?"":"open"}><summary>Örnek: başkent nasıl ezberlenir?</summary><ol>
+    <li><b>Macaristan → Budapeşte:</b> Macar gulaş kazanı kaynıyor; içinden bir <b>Buda</b> heykeli çıkıp elindeki <b>peşte</b>mali sallıyor. Buda + peştemal = Budapeşte.</li>
+    <li><b>Kenya → Nairobi:</b> Kenya savanasında koşan bir zürafanın boynunda <b>nar</b> asılı, ağzında da <b>robot</b>. Nar + robot ≈ Nairobi.</li>
+    <li><b>Kanada → Ottawa:</b> Akçaağaç yaprağının üstünde bir <b>ot</b> yığını, bir köpek ona “<b>hav</b>!” diye havlıyor. Ot + hav ≈ Ottawa.</li></ol>
+    <p class="note">Ses benzerliği kaba olabilir; yeter ki sahne seni doğru kelimeye götürsün. Sına'da doğru şık seçeneklerin arasında olduğu için ilk hecenin dönmesi çoğu zaman yeter.</p></details>
+   <button class="m" id="uo"><span class="ic">+</span><span><strong>Öğren</strong><span>${y?`Sıradaki ${Math.min(8,y)} yeni ülke`:"Hepsini gördün · karışık 8 ülke"}${K0?` · ${K0}`:""}</span></span></button>
+   <button class="m ${v?"due":""}" id="us"><span class="ic">${v||"?"}</span><span><strong>Sına</strong><span>${v?`${v} ülke için tekrar zamanı geldi`:"Ülkeden başkente, başkentten ülkeye · 10 soru"}</span></span></button>
+   <div class="seg" role="tablist">${kitalar.map(k=>`<button data-k="${k}" class="${k===K0?"on":""}">${k||"Tümü"}</button>`).join("")}</div>
+   <p class="det">${bil}/100 ülke “iyi” kutusunda.</p>
+   <ul class="yliste uliste">${liste.map(x=>{const b=ulkKutu(x),r=uD()[x.u];return `<li><span><b>${esc(x.u)}</b> ${esc(x.b)}</span><i>${!r?"yeni":b>=4?"usta":b>=2?"iyi":"çalışılıyor"}</i></li>`}).join("")}</ul></div>`;
+  V.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>ulkAna(b.dataset.k));
+  $("#uo").onclick=()=>{const h=ULKELER.filter(x=>!K0||x.k===K0),q=h.filter(x=>!uD()[x.u]);ulkOgren(q.length?q.slice(0,8):karis(h.slice()).slice(0,8),0)};
+  $("#us").onclick=()=>ulkSina();
+  V.scrollTop=0;
+}
+function ulkOgren(L,i){
+  OT++;const x=L[i];
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" id="geru">‹ Ülkeler</button><div class="bar"><i style="width:${100*(i+1)/L.length}%"></i></div></div>
+   <p class="det">${esc(x.k)}</p>
+   <p class="olay">${esc(x.u)}</p>
+   <div class="yilb" style="font-size:40px">${esc(x.b)}</div>
+   <div class="sesli" style="justify-content:center">${sesBtn(`${x.u}, başkenti ${x.b}`)}</div>
+   <p class="scene">${esc(x.u)} denince aklına gelen ilk imgeyi seç. “${esc(x.b)}” adının sesine benzeyen bir nesne bul ve ikisini abartılı, hareketli bir sahnede buluştur. Gözünü kapayıp üç saniye izle.</p>
+   <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="son">${i<L.length-1?"Sonraki ›":"Sınamaya geç"}</button></div></div>`;
+  $("#geru").onclick=()=>ulkAna();$("#onc").onclick=()=>ulkOgren(L,i-1);
+  $("#son").onclick=()=>{const D=uD();L.forEach(z=>{if(!D[z.u])D[z.u]={b:0,t:"2000-01-01"}});kaydet();i<L.length-1?ulkOgren(L,i+1):ulkSina(L)};
+  V.scrollTop=0;
+}
+function ulkSina(liste){
+  let q=Array.isArray(liste)?liste.slice():ulkVade();
+  if(q.length<10)q=q.concat(karis(ULKELER.filter(x=>uD()[x.u]&&!q.includes(x))).sort((u,w)=>ulkKutu(u)-ulkKutu(w)).slice(0,10-q.length));
+  if(q.length<4)q=q.concat(karis(ULKELER.filter(x=>!q.includes(x))).slice(0,4-q.length));
+  q=karis(q.slice(0,10)).map((x,j)=>({x,ters:j%2===1}));
+  test("Ülkeler",q,({x,ters},R,bitti)=>{
+    R.n=q.length;R.yine=()=>ulkSina();R.bekle=2200;
+    const ayni=ULKELER.filter(z=>z!==x&&z.k===x.k),diger=ULKELER.filter(z=>z!==x&&z.k!==x.k);
+    const cel=karis(ayni).slice(0,3);if(cel.length<3)cel.push(...karis(diger).slice(0,3-cel.length));
+    const sik=karis([x,...cel]),ad=z=>ters?z.u:z.b;
+    V.innerHTML=cerceve(R,q.length,`<p class="det" style="margin-top:12px">${esc(x.k)}</p><p class="olay">${esc(ters?x.b:x.u)}</p>
+     <div class="fb q" id="fb">${ters?"Bu hangi ülkenin başkenti?":"Başkenti hangisi?"}</div>
+     <div class="secim">${sik.map((z,j)=>`<button class="btn" data-j="${j}" style="width:100%;margin:4px 0;text-align:left">${esc(ad(z))}</button>`).join("")}</div>`);
+    V.querySelectorAll(".secim button").forEach(bt=>bt.onclick=()=>{
+      const z=sik[+bt.dataset.j],ok=z===x;
+      V.querySelectorAll(".secim button").forEach(y=>{y.disabled=true;if(sik[+y.dataset.j]===x)y.classList.add("pri")});
+      const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=`${ok?"Doğru · ":""}${x.u}: ${x.b}`;ulkNot(x,ok);bitti(ok,null)});
+  });
+}
+/* ---------- haftalık özet ---------- */
+const gunStr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const gunler=(n,son=0)=>Array.from({length:n},(_,j)=>{const d=new Date();d.setDate(d.getDate()-son-(n-1-j));return gunStr(d)});
+const iyiSay=()=>K.filter(c=>kutu(c.e)>=2).length+["yil","yzr","ulk"].reduce((a,k)=>a+Object.values(S[k]||{}).filter(r=>r.b>=2).length,0);
+function gunKayit(R){
+  const g=bugun();S.gk=S.gk||{};const o=S.gk[g]||{d:0,n:0,p:0,s:0};
+  o.d+=R.dogru||0;o.n+=R.n||0;o.p+=R.puan||0;o.s++;o.i=iyiSay();S.gk[g]=o;
+  const sinir=gunler(1,90)[0];for(const k of Object.keys(S.gk))if(k<sinir)delete S.gk[k];
+}
+function haftaTop(G){const T={gun:0,d:0,n:0,p:0,s:0};for(const g of G){const o=(S.gk||{})[g];if(o&&o.s){T.gun++;T.d+=o.d;T.n+=o.n;T.p+=o.p;T.s+=o.s}}return T}
+function sonIyi(once){let b=null;for(const k of Object.keys(S.gk||{}).sort())if(k<once&&S.gk[k].i!=null)b=S.gk[k].i;return b}
+function ozetDugme(){
+  const T=haftaTop(gunler(7));
+  return `<button class="m" data-m="oz"><span class="ic">7g</span><span><strong>Haftalık özet</strong><span>${T.s?`Son 7 gün: ${T.gun} gün çalışma · ${T.d} doğru · ${T.p} puan`:"Son 7 günün çalışması, ilerleme ve karşılaştırma"}</span></span></button>`;
+}
+function haftaOzet(){
+  OT++;const G=gunler(7),O=gunler(7,7),T=haftaTop(G),P=haftaTop(O),gk=S.gk||{};
+  const ad=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"],mx=Math.max(1,...G.map(g=>(gk[g]||{}).d||0));
+  const iyiSimdi=iyiSay(),iyiOnce=sonIyi(G[0]);
+  const fark=(a,b,bir="")=>{if(!b)return "";const f=a-b;return f?` <span class="${f>0?"art":"eks"}">${f>0?"▲":"▼"} ${Math.abs(f)}${bir}</span>`:` <span class="det">=</span>`};
+  const isabet=T.n?Math.round(100*T.d/T.n):0,isabetP=P.n?Math.round(100*P.d/P.n):0;
+  const enIyi=G.reduce((a,g)=>((gk[g]||{}).d||0)>((gk[a]||{}).d||0)?g:a,G[0]);
+  const vade=vadeli().length+yilVade(DESTE.tarih).length+yilVade(DESTE.yazar).length+ulkVade().length;
+  const A=asamalar(),ai=simdikiAsama(A);
+  const oneri=!T.s?"Bu hafta henüz tur yok. Günde 10 dakika yeter: bir “Bugünün tekrarı” ve bir test."
+    :T.gun<4?`Bu hafta ${T.gun} gün çalıştın. Aralıklı tekrar en iyi her gün kısa çalışınca işler; hedef haftada en az 5 gün.`
+    :isabet<70?`İsabet %${isabet}. Yeni kart eklemeden önce “Bugünün tekrarı”nı bitir; kaçan kartları Kartlar'da tekrar et.`
+    :`İyi gidiyorsun: ${T.gun} gün, isabet %${isabet}. ${ai<A.length?`Sıradaki aşama: ${A[ai].ad}.`:"Tüm aşamalar bitti; uzun sayılarla Bölme motorunda hızlan."}`;
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Haftalık özet · ${G[0].slice(8)}.${G[0].slice(5,7)} – ${G[6].slice(8)}.${G[6].slice(5,7)}</span></div>
+   <div class="hafta">${G.map(g=>{const o=gk[g]||{},d=o.d||0,gn=new Date(g+"T12:00").getDay();return `<div class="gs ${g===bugun()?"bu":""}"><span class="det">${d||""}</span><i style="height:${d?Math.max(6,Math.round(90*d/mx)):0}px"></i><b>${ad[gn]}</b></div>`}).join("")}</div>
+   <p class="det" style="text-align:center">Günlük doğru cevap sayısı</p>
+   <div class="ozk">
+    <div><b>${T.gun}/7</b><span>çalışılan gün${fark(T.gun,P.gun)}</span></div>
+    <div><b>${T.s}</b><span>tur${fark(T.s,P.s)}</span></div>
+    <div><b>${T.d}</b><span>doğru cevap${fark(T.d,P.d)}</span></div>
+    <div><b>%${isabet}</b><span>isabet${P.n?fark(isabet,isabetP," puan"):""}</span></div>
+    <div><b>${T.p}</b><span>puan${fark(T.p,P.p)}</span></div>
+    <div><b>${iyiSimdi}</b><span>“iyi” kutusunda${iyiOnce!=null?fark(iyiSimdi,iyiOnce):""}</span></div>
+   </div>
+   <p class="det">Seri: ${S.seri||0} gün${T.s&&((gk[enIyi]||{}).d)?` · en verimli gün: ${ad[new Date(enIyi+"T12:00").getDay()]} (${gk[enIyi].d} doğru)`:""}${vade?` · şu an ${vade} tekrar bekliyor`:""}</p>
+   <p class="scene">${esc(oneri)}</p>
+   <p class="note">Karşılaştırma ▲▼ bir önceki 7 güne göredir. Özet bu cihazda tutulur; tur sayıları test ve oyun sonuçlarından gelir (kart çevirme sayılmaz).</p></div>`;
+  V.scrollTop=0;
 }
 function sayiAna(){
   OT++;const uz=S.bolUz||4;
