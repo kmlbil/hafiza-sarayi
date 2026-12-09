@@ -259,7 +259,7 @@ function anasayfa(){
     <button class="m" data-m="say"><span class="ic">47|29</span><span><strong>Sayı ↔ sahne</strong><span>Uzun sayıyı böl, kartlarla sahne kur · ya da sahneden sayıyı bul</span></span></button>
     <button class="m" data-m="alf"><span class="ic">Ş</span><span><strong>Alfabe</strong><span>Harften rakama, rakamdan harfe · 16 soru</span></span></button>
     <button class="m" data-m="hat"><span class="ic">3→m</span><span><strong>Harf hatırlatma</strong><span>Her rakam bir harfe benzer: 10 şekil kartı</span></span></button>
-    <button class="m" data-m="yed"><span class="ic">⇅</span><span><strong>Yedek ve taşıma</strong><span>${yedekNot()}</span></span></button>
+    <button class="m" data-m="yed"><span class="ic">⇅</span><span><strong>Uygulama · yedek · taşıma</strong><span>${yedekNot()}</span></span></button>
    </section></div>`;
   V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
   V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek})[b.dataset.m]());
@@ -364,6 +364,26 @@ function tekrar(){
     (kutu(c.e)<2||Math.random()<.5?cizSG:cizGS)(c,R,bitti,q.length)});
 }
 
+/* ---------- uygulama olarak kurma ---------- */
+let KUR=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();KUR=e;const k=$("#kurk");if(k)k.outerHTML=kurKutu()});
+addEventListener("appinstalled",()=>{KUR=null;const k=$("#kurk");if(k)k.outerHTML=kurKutu()});
+const kurulu=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function kurKutu(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),chrome=/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|YaBrowser|MiuiBrowser|XiaoMi/i.test(ua);
+  let ic;
+  if(kurulu())ic=`<p>✓ Oyun şu an uygulama olarak açık. Ana ekrandaki simgeden başlatabilirsin.</p>`;
+  else if(KUR)ic=`<p>Ana ekrana simgesiyle eklenir, tam ekran ve internetsiz çalışır.</p><div class="acts"><button class="btn pri" id="kurb">📲 Uygulamayı yükle</button></div>`;
+  else if(ios)ic=`<p>iPhone'da Safari ile: alttaki <b>Paylaş</b> düğmesi (□↑) → <b>Ana Ekrana Ekle</b>.</p>`;
+  else ic=`<p>Bu tarayıcı yükleme düğmesi vermiyor.${chrome?" Birkaç saniye bekleyip sayfayı yenile; düğme çıkmazsa ⋮ menüsünden <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>.":" En iyi sonuç için bu adresi <b>Chrome</b>'da aç; orada bu düğme çıkar. Ya da bu tarayıcının menüsünden <b>Ana ekrana ekle</b>."}</p>
+    <div class="acts"><button class="btn" id="adk">Adresi kopyala</button></div>`;
+  return `<div class="bilgi" id="kurk"><h3>Uygulama olarak kur</h3>${ic}<p class="note" style="text-align:left">Not: ilerleme her tarayıcıda ayrı durur. Başka tarayıcıya geçersen önce aşağıdan kodu kopyalayıp orada yapıştır.</p></div>`;
+}
+document.addEventListener("click",async e=>{
+  if(e.target.closest("#kurb")&&KUR){KUR.prompt();try{const r=await KUR.userChoice;if(r.outcome==="accepted")KUR=null}catch(x){}const k=$("#kurk");if(k)k.outerHTML=kurKutu()}
+  if(e.target.closest("#adk")){const u=location.href.split("#")[0];try{await navigator.clipboard.writeText(u);e.target.textContent="Adres kopyalandı ✓"}catch(x){e.target.textContent=u}}
+});
+
 /* ---------- yedek ve taşıma ---------- */
 const yedekNot=()=>{const n=Object.values(S.b).filter(v=>v>0).length;if(!S.yedekGun)return n?"Henüz yedek yok · ilerlemeni kaydet":"İlerlemeni kaydet, başka cihaza aktar";
   const g=gunFark(S.yedekGun,bugun());return g?`Son yedek ${g} gün önce`:"Bugün yedeklendi"};
@@ -391,7 +411,8 @@ function birlestir(a,b){
 function yedek(){
   OT++;const fs=Object.keys(fotolar()).length;
   V.innerHTML=`<div class="play flash">
-   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Yedek ve taşıma</span></div>
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Uygulama · yedek · taşıma</span></div>
+   ${kurKutu()}
    <p class="det">İlerlemen yalnız bu cihazın tarayıcısında duruyor. Tarayıcı verisi silinirse ya da cihaz değişirse kaybolmasın diye yedek al.</p>
    <div class="bilgi"><h3>Bu cihaz</h3><p>${ozet(S)}</p>
     ${fs?`<label class="chk"><input type="checkbox" id="ff" checked> Ev fotoğraflarını da ekle (${fs} fotoğraf, yalnız dosyada)</label>`:""}
