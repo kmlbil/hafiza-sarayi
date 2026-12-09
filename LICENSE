@@ -1,0 +1,56 @@
+Telif Hakkı © 2026 Hafıza Sarayı. Tüm hakları saklıdır.
+
+Bu depodaki her şey, yani yazılım kodu (HTML, CSS, JavaScript), Sayısal Hafıza
+Sistemi ve peg listesi, kart kelimeleri, tanımları ve sahne metinleri, görseller,
+ses kayıtları, saray durakları, yıl, yazar ve ülke desteleri ile kitap ve ona
+bağlı bütün içerikler Hafıza Sarayı'nın mülkiyetindedir ve telif hakkıyla
+korunur.
+
+İZİN VERİLENLER
+  - Oyunu https://kmlbil.github.io/hafiza-sarayi/ adresinden ya da cihaza
+    kurulan uygulama olarak, kişisel ve ticari olmayan öğrenme amacıyla
+    kullanmak.
+  - Oyunun bağlantısını paylaşmak.
+
+YAZILI İZİN OLMADAN YASAK OLANLAR
+  - Kodu, görselleri, metinleri, sesleri ya da kitabı kısmen veya tamamen
+    kopyalamak, çoğaltmak, başka bir yerde yayımlamak veya dağıtmak.
+  - Bunları değiştirmek, uyarlamak, çevirmek ya da bunlardan türev bir
+    ürün, uygulama, kitap veya kurs hazırlamak.
+  - Satmak, kiralamak, lisanslamak veya herhangi bir ticari amaçla
+    kullanmak.
+  - Yapay zekâ modellerini eğitmek ya da veri setlerine eklemek için
+    kullanmak.
+
+Deponun GitHub'da herkese açık görünmesi, içeriğin serbestçe
+kullanılabileceği anlamına gelmez. GitHub Hizmet Şartları gereği yalnızca
+GitHub üzerinde görüntüleme ve "fork" yapılmasına izin verilir; bu, yukarıdaki
+yasakları kaldırmaz.
+
+İzin talepleri için oyundaki "Tasarımcıya yaz" bölümünü kullanın.
+
+YAZILIM VE İÇERİK "OLDUĞU GİBİ" SUNULUR; HİÇBİR GARANTİ VERİLMEZ. HİÇBİR
+DURUMDA HAK SAHİBİ, KULLANIMDAN DOĞAN ZARARLARDAN SORUMLU TUTULAMAZ.
+
+-------------------------------------------------------------------------------
+
+Copyright © 2026 Hafıza Sarayı. All rights reserved.
+
+All contents of this repository, including the software code, the Numeric
+Memory System and its peg list, card words, definitions and scene texts,
+images, audio recordings, palace locations, the year, author and country decks,
+and the book with all related material, are the property of Hafıza Sarayı and
+are protected by copyright.
+
+You may use the game at https://kmlbil.github.io/hafiza-sarayi/ or as an
+installed app for personal, non-commercial learning, and you may share its
+link. Without prior written permission you may not copy, reproduce, publish,
+distribute, modify, adapt, translate, create derivative works from, sell,
+license or otherwise commercially exploit any part of it, nor use it to train
+or build datasets for machine learning models. The public visibility of this
+repository on GitHub grants no rights beyond those required by GitHub's Terms
+of Service (viewing and forking on GitHub).
+
+THE SOFTWARE AND CONTENT ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THEIR USE.

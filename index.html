@@ -193,6 +193,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .ozk{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.ozk div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel)}
 .ozk b{display:block;font:400 26px/1.1 "DM Serif Display",serif}.ozk span{font-size:13px;color:var(--mut)}.art{color:#2e8b57;font-weight:700}.eks{color:var(--cor);font-weight:700}
 .uliste li span b{font:600 15px/1.2 inherit;min-width:0;margin-right:6px}
+.telif{text-align:center;font-size:12px;margin:18px 0 6px}
 .ornek{margin:10px 0}.ornek ol{padding-left:20px;margin:8px 0}.ornek li{margin:6px 0;font-size:15px;line-height:1.45}.ornek .ch{margin:8px 0 4px}
 .m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
 .m.bitti .ic{background:var(--tur)!important;color:#fff!important}
@@ -302,7 +303,8 @@ function anasayfa(){
     <button class="m" data-m="hat"><span class="ic">3→m</span><span><strong>Harf hatırlatma</strong><span>Her rakam bir harfe benzer: 10 şekil kartı</span></span></button>
     <button class="m" data-m="yed"><span class="ic">⇅</span><span><strong>Uygulama · ses · titreşim · yedek</strong><span>${yedekNot()}</span></span></button>
     <button class="m" data-m="msj"><span class="ic">💬</span><span><strong>Tasarımcıya yaz</strong><span>Öneri, hata, istek · yalnız tasarımcı okur</span></span></button>
-   </section></div>`;
+   </section>
+   <p class="det telif">© 2026 Hafıza Sarayı · Tüm hakları saklıdır. Kişisel öğrenme için oynanabilir; içerik izinsiz kopyalanamaz.</p></div>`;
   V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
   V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({yol,oz:haftaOzet,ulk:()=>ulkAna(),yil:()=>yilAna(S.yDeste||"tarih"),tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek,msj:mesaj})[b.dataset.m]());
   V.scrollTop=0;

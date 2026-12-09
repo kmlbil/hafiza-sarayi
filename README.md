@@ -61,3 +61,9 @@ Güncellemeler kendiliğinden gelir. Beklemek istemezsen menüdeki **🔄 Günce
 | `sw.js`, `manifest.webmanifest` | Çevrimdışı çalışma ve ana ekrana kurulum |
 
 Görseller yapay zekâyla üretilip elle düzenlendi. Görsellerde bilerek hiç yazı yok: harfler ve sayılar uygulamada yazılır.
+
+## Lisans
+
+Telif Hakkı © 2026 Hafıza Sarayı. **Tüm hakları saklıdır.**
+
+Oyunu kişisel öğrenme amacıyla oynayabilir, bağlantısını paylaşabilirsin. Kod, görseller, metinler, sesler ve kitap izinsiz kopyalanamaz, değiştirilemez, dağıtılamaz, ticari amaçla ya da yapay zekâ eğitiminde kullanılamaz. Ayrıntılar: [LICENSE](LICENSE).
