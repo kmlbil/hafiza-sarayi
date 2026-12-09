@@ -180,6 +180,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .mot span{display:flex;flex-direction:column;align-items:center;min-width:44px}
 .mot b{font:400 30px/1.1 "DM Serif Display",serif;color:var(--mut)}.mot span.on b{color:var(--tur);transform:scale(1.25)}.mot span.bit b{color:var(--ink)}
 .mot i{font-size:11px;font-style:normal;color:var(--mut);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odul{margin-top:12px}.odul.acik{border-color:#2f7d4f}.odul .btn{display:block;text-align:center;text-decoration:none;margin-top:10px}
 .m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
 .m.bitti .ic{background:var(--tur)!important;color:#fff!important}
 .bilgi{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:8px}
@@ -457,6 +458,15 @@ function asamalar(){
    {ad:"Kalıcılık",ne:"Kartlar uzun süreli belleğe geçsin: her gün tekrar, kutular 4'e (usta) çıksın.",olcut:`${K.length} kartın 100'ü “usta” · günlük seri ${S.seri||0} gün`,v:usta,h:100,top:K.length,git:tekrar,dug:"Bugünün tekrarı"}
   ];
 }
+/* ödül: ilk 4 aşama (111 kartın hepsi) bitince kitap PDF'i (Drive linki) açılır */
+const KITAP="https://drive.google.com/file/d/1wr-wl4k_vMHzquddGWQnxg3VOdhNEepA/view?usp=sharing";
+function odulKutu(A){
+  if(!KITAP)return "";
+  const acik=A.slice(0,4).every(a=>a.v>=a.h),kalan=A.slice(1,4).reduce((t,a)=>t+Math.max(0,a.h-a.v),0),eks=[A[0].v<A[0].h?"Alfabe testinde 14/16":"",kalan?`${kalan} kart daha “iyi” kutusuna`:""].filter(Boolean).join(" ve ");
+  return `<div class="bilgi odul ${acik?"acik":""}"><h3>${acik?"🎁 Ödülün hazır: Hafıza Sarayı kitabı":"🔒 Ödül: Hafıza Sarayı kitabı (PDF)"}</h3>
+   <p>${acik?"İlk dört aşamayı bitirdin: 111 kartın hepsi elinde. Kitabın tamamı, görselleri ve sahneleriyle senin.":`İlk dört aşamayı bitirince açılır (rakam alfabesi ve 111 kart). Kalan: ${eks}.`}</p>
+   ${acik?`<a class="btn pri" href="${KITAP}" target="_blank" rel="noopener">Kitabı aç · PDF, 23 MB</a>`:""}</div>`;
+}
 function simdikiAsama(){const A=asamalar();const i=A.findIndex(a=>a.v<a.h);return {A,i:i<0?A.length:i}}
 function yolDugme(){
   const {A,i}=simdikiAsama();
@@ -474,6 +484,7 @@ function yol(){
       <p>${esc(a.ne)}</p><p><b>Hedef:</b> ${esc(a.olcut)} · şu an <b>${a.v}</b>${a.top!==a.h?` / ${a.top}`:` / ${a.h}`}</p>
       <div class="cb"><i style="width:${Math.min(100,100*a.v/a.h)}%"></i></div>
       ${d==="simdi"?`<div class="acts"><button class="btn pri" data-y="${j}">${esc(a.dug)}</button>${a.git2?`<button class="btn" data-y2="${j}">${esc(a.dug2)}</button>`:""}</div>`:d===""?`<button class="btn" data-y="${j}">${esc(a.dug)}</button>`:""}</li>`}).join("")}</ol>
+   ${odulKutu(A)}
    <p class="note">“İyi” kutu: kartı en az iki kez üst üste bildin. “Usta”: dört kez, aralıklarla.</p></div>`;
   V.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>A[+b.dataset.y].git());
   V.querySelectorAll("[data-y2]").forEach(b=>b.onclick=()=>A[+b.dataset.y2].git2());
