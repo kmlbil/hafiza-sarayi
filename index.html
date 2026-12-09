@@ -50,7 +50,7 @@ main{overflow-y:auto;padding:14px 0 18px}
 .m strong{display:block;font-size:17px}
 .m span{color:var(--soft);font-size:14px}
 .m .ic{width:56px;height:56px;border-radius:10px;background:var(--cob);color:#fff;display:grid;place-items:center;font:400 22px "DM Serif Display",serif}
-.m:nth-child(2) .ic{background:var(--tur)}.m:nth-child(3) .ic{background:var(--cor)}.m:nth-child(5) .ic{background:var(--ink);color:var(--bg)}.m:nth-child(6) .ic{background:#c08a1e;font-size:19px}
+.m[data-m=sg] .ic{background:var(--tur)}.m[data-m=gs] .ic{background:var(--cor)}.m[data-m=say] .ic{background:var(--ink);color:var(--bg)}.m[data-m=alf] .ic{background:#c08a1e;font-size:19px}.m[data-m=yed] .ic{background:var(--soft)}
 .play{display:grid;gap:12px;max-width:640px;margin:0 auto}
 .top{display:flex;align-items:center;gap:10px}.top .bar{flex:1}
 .geri{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-height:44px;padding:0 14px;font-weight:800;font-size:15px;white-space:nowrap}
@@ -164,6 +164,15 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 .evr label.var{border-style:solid;color:transparent}
 .evr .ok2{display:grid;gap:2px}.evr .ok2 button{height:21px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:11px;padding:0}
 .evr .ipu{grid-column:2/-1;font-size:12px;color:var(--soft);margin:-4px 0 0}
+.tema{border:1px solid var(--line);background:var(--panel);border-radius:10px;width:40px;height:40px;padding:0;font-size:18px;line-height:1;flex:none}
+.m.due{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--panel))}.m.due .ic{background:var(--cor)!important;color:#fff!important}
+.m.bitti .ic{background:var(--tur)!important;color:#fff!important}
+.bilgi{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px;display:grid;gap:8px}
+.bilgi h3{margin:0;font:400 22px/1.2 "DM Serif Display",serif}.bilgi p{margin:0}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}.chk input{width:20px;height:20px}
+.secim{display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border:0;border-radius:24px;padding:10px 18px;font:800 15px "Nunito Sans";box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:9}
+.ceza{color:var(--cor);font-weight:800}
 .flash{animation:fl .35s}
 @keyframes fl{0%{transform:scale(.97)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}.bar i{transition:none}.mo .dg,.mo .dg2,.mo .lt,.mo .pi{animation:none}.mo .dg{opacity:.18}.mo .lt{opacity:1}}
@@ -173,6 +182,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:var(
 <div class="app">
   <header>
     <h1><button id="ev" aria-label="Ana sayfa">Hafıza Sarayı</button></h1>
+    <button class="tema" id="tema" aria-label="Tema: otomatik">◐</button>
     <div class="st"><span><b id="sx">0</b>puan</span><span><b id="ss">0</b>gün</span><span><b id="sm">0%</b>ustalık</span></div>
   </header>
   <main id="v"><p class="note">Saray yükleniyor…</p></main>
@@ -183,7 +193,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const V=$("#v");
 let K=[],AL=[],BY={},OT=0;
-let S={b:{},xp:0,seri:0,gun:"",enIyi:2};
+let S={b:{},t:{},xp:0,seri:0,gun:"",enIyi:2,tur:{}};
 const KEY="hafiza-sarayi-1";
 const bugun=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function kaydet(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -203,8 +213,19 @@ function gunluk(){
 }
 function not(e,dogru){
   const b=kutu(e);S.b[e]=dogru?Math.min(4,b+1):Math.max(0,b-2);
+  S.t=S.t||{};S.t[e]=bugun();
   if(dogru){gunluk();}kaydet();ust();
 }
+/* aralıklı tekrar: kutu → kaç gün sonra yeniden sorulur */
+const ARA=[0,1,3,7,14];
+const gunFark=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+function vadeli(){
+  const g=bugun(),T=S.t||{};
+  return K.filter(c=>{const b=kutu(c.e),t=T[c.e];if(!t)return b>0;return gunFark(t,g)>=ARA[b]})
+    .sort((x,y)=>kutu(x.e)-kutu(y.e));
+}
+const yeniler=()=>K.filter(c=>!(S.t||{})[c.e]&&!kutu(c.e));
+function rozet(n){try{if(navigator.setAppBadge)n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 function sec(n,havuz=K){
   const p=havuz.slice(),out=[];
   while(out.length<n&&p.length){
@@ -230,6 +251,7 @@ function anasayfa(){
     <div class="wl"><span>Bir çiniye dokun, kartı aç</span><span class="key"><i style="background:var(--tile)"></i>yeni <i style="background:var(--tur)"></i>iyi <i style="background:var(--cor)"></i>usta</span></div>
    </section>
    <section class="modes">
+    ${tekrarDugme()}
     <button class="m" data-m="kart"><span class="ic">Aa</span><span><strong>Kartlar</strong><span>Görsel, kelime ve sahneyle çalış</span></span></button>
     <button class="m" data-m="sg"><span class="ic">47</span><span><strong>Sayı → görsel</strong><span>Sayıyı gör, doğru görseli seç · 10 soru</span></span></button>
     <button class="m" data-m="gs"><span class="ic">?</span><span><strong>Görsel → sayı</strong><span>Görseli gör, sayıyı tuşla · 10 soru</span></span></button>
@@ -237,9 +259,10 @@ function anasayfa(){
     <button class="m" data-m="say"><span class="ic">47|29</span><span><strong>Sayı ↔ sahne</strong><span>Uzun sayıyı böl, kartlarla sahne kur · ya da sahneden sayıyı bul</span></span></button>
     <button class="m" data-m="alf"><span class="ic">Ş</span><span><strong>Alfabe</strong><span>Harften rakama, rakamdan harfe · 16 soru</span></span></button>
     <button class="m" data-m="hat"><span class="ic">3→m</span><span><strong>Harf hatırlatma</strong><span>Her rakam bir harfe benzer: 10 şekil kartı</span></span></button>
+    <button class="m" data-m="yed"><span class="ic">⇅</span><span><strong>Yedek ve taşıma</strong><span>${yedekNot()}</span></span></button>
    </section></div>`;
   V.querySelectorAll(".t").forEach(b=>b.onclick=()=>kartlar([BY[b.dataset.k]],0));
-  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna})[b.dataset.m]());
+  V.querySelectorAll(".m").forEach(b=>b.onclick=()=>({tek:tekrar,kart:()=>kartlar(sec(15),0),sg:sg,gs:gs,yur:yurAna,alf:alfabe,hat:()=>hatirlat(0),say:sayiAna,yed:yedek})[b.dataset.m]());
   V.scrollTop=0;
 }
 
@@ -266,18 +289,18 @@ function test(ad,sorular,ciz){
   const sonraki=()=>{R.i++;R.i<sorular.length?adim():sonuc(R)};
   const adim=()=>{R.t0=performance.now();ciz(sorular[R.i],R,(dogru,kart)=>{
     const sn=(performance.now()-R.t0)/1000;
-    if(dogru){R.dogru++;R.seri++;R.puan+=10+Math.max(0,Math.round(10-sn))+Math.min(10,(R.seri-1)*2)}else{R.seri=0;titre();if(kart)R.kacan.push(kart)}
+    if(dogru){R.dogru++;R.seri++;R.puan+=10+Math.max(0,Math.round(10-sn))+Math.min(10,(R.seri-1)*2)}else{R.seri=0;titre();R.ceza=(R.ceza||0)+5;R.puan=Math.max(0,R.puan-5);if(kart)R.kacan.push(kart)}
     if(kart)not(kart.e,dogru);
     setTimeout(()=>{if(my===OT)sonraki()},dogru?(R.bekleOk||650):(R.bekle||1500));
   })};
   adim();
 }
 function cerceve(R,n,ic){return `<div class="play flash"><div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${100*R.i/n}%"></i></div></div>
- <div class="meta"><span>${R.ad} · ${R.i+1}/${n}</span><span>${R.seri>1?`seri ×${R.seri} · `:""}${R.puan} puan</span></div>${ic}</div>`}
+ <div class="meta"><span>${R.ad} · ${R.i+1}/${n}</span><span>${R.seri>1?`seri ×${R.seri} · `:""}${R.puan} puan${R.ceza?` <span class="ceza">−${R.ceza}</span>`:""}</span></div>${ic}</div>`}
 function sonuc(R){
   S.xp+=R.puan;gunluk();kaydet();ust();
   V.innerHTML=`<div class="play res flash"><p class="det">${esc(R.ad)}</p><div class="score">${R.dogru}/${R.n}</div>
-   <p class="scene">+${R.puan} puan${R.ek?` · ${R.ek}`:""}</p>
+   <p class="scene">+${R.puan} puan${R.ek?` · ${R.ek}`:""}</p>${R.ceza?`<p class="note">Yanlışlar için −${R.ceza} puan düşüldü (yanlış başına 5).</p>`:""}
    ${R.kacan.length?`<p class="det">Tekrar bakılacak kartlar</p><div class="miss">${R.kacan.map((c,j)=>`<button data-j="${j}"><img src="${img(c.e)}" alt=""><span><b>${esc(c.e)}</b> ${esc(c.p)}</span></button>`).join("")}</div>`:`<p class="det">Hiç kaçırmadın.</p>`}
    <div class="acts"><button class="btn" id="cik">Duvara dön</button><button class="btn pri" id="yine">Bir tur daha</button></div></div>`;
   V.querySelectorAll(".miss button").forEach(b=>b.onclick=()=>kartlar(R.kacan,+b.dataset.j));
@@ -285,12 +308,9 @@ function sonuc(R){
 }
 
 /* ---------- sayı → görsel ---------- */
-function sg(){
-  const q=sec(10);
-  const R0=test("Sayı → görsel",q,(c,R,bitti)=>{
-    R.n=q.length;R.yine=sg;
+function cizSG(c,R,bitti,n){
     const sik=karis([c,...karis(K.filter(x=>x!==c)).slice(0,3)]);
-    V.innerHTML=cerceve(R,q.length,`<div class="stage"><div class="big">${esc(c.e)}</div></div>
+    V.innerHTML=cerceve(R,n,`<div class="stage"><div class="big">${esc(c.e)}</div></div>
      <div class="fb q" id="fb">Bu sayının görseli hangisi? Birine dokun.</div>
      <div class="ch">${sik.map((x,j)=>`<button data-j="${j}" aria-label="seçenek ${j+1}"><img src="${img(x.e)}" alt=""></button>`).join("")}</div>
 `);
@@ -301,7 +321,10 @@ function sg(){
       const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?`Doğru: ${c.p}`:`${c.e} = ${c.p} (seçtiğin: ${x.p} ${x.e})`;
       bitti(ok,c);
     });
-  });
+}
+function sg(){
+  const q=sec(10);
+  test("Sayı → görsel",q,(c,R,bitti)=>{R.n=q.length;R.yine=sg;cizSG(c,R,bitti,q.length)});
 }
 
 /* ---------- görsel → sayı ---------- */
@@ -315,15 +338,95 @@ function numpad(maks,onay,sabit=false){
     yaz();})};
   return {html,bagla};
 }
-function gs(){
-  const q=sec(10);
-  test("Görsel → sayı",q,(c,R,bitti)=>{
-    R.n=q.length;R.yine=gs;
+function cizGS(c,R,bitti,n){
     const p=numpad(3,g=>{const ok=g===c.e;const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=ok?`Doğru: ${c.e} ${c.p}`:`Bu ${c.e} · ${c.p} (yazdığın: ${g})`;$("#tg").hidden=false;bitti(ok,c)});
-    V.innerHTML=cerceve(R,q.length,`<div class="stage"><img src="${img(c.e)}" alt=""><span class="tag" id="tg" hidden>${esc(c.e)}</span></div><div class="fb q" id="fb">Bu görsel hangi sayının kartı? Sayıyı tuşla, ✓ ile onayla.</div>${p.html}
+    V.innerHTML=cerceve(R,n,`<div class="stage"><img src="${img(c.e)}" alt=""><span class="tag" id="tg" hidden>${esc(c.e)}</span></div><div class="fb q" id="fb">Bu görsel hangi sayının kartı? Sayıyı tuşla, ✓ ile onayla.</div>${p.html}
      <p class="note">Tek rakamlı kartlar bir hane (Su = 0), ikili kartlar iki hane (Sis = 00). "0" ile "00" farklı kartlar.</p>`);
     p.bagla();
-  });
+}
+function gs(){
+  const q=sec(10);
+  test("Görsel → sayı",q,(c,R,bitti)=>{R.n=q.length;R.yine=gs;cizGS(c,R,bitti,q.length)});
+}
+
+/* ---------- günlük tekrar ---------- */
+function tekrarDugme(){
+  const v=vadeli().length,y=yeniler().length;rozet(v);
+  if(v)return `<button class="m due" data-m="tek"><span class="ic">${v}</span><span><strong>Bugünün tekrarı</strong><span>${v} kartın tekrar zamanı geldi · ${Math.min(v,20)} soru</span></span></button>`;
+  return `<button class="m bitti" data-m="tek"><span class="ic">✓</span><span><strong>Bugünün tekrarı bitti</strong><span>${y?`Yeni kartlarla devam et · ${Math.min(10,y)} yeni kart`:"Tüm kartlar dolaşıldı, yarın yeniden bak"}</span></span></button>`;
+}
+function tekrar(){
+  let q=vadeli().slice(0,20),ad="Bugünün tekrarı";
+  if(!q.length){q=yeniler().slice(0,10);ad="Yeni kartlar"}
+  if(!q.length){q=sec(10);ad="Serbest tekrar"}
+  q=karis(q);
+  test(ad,q,(c,R,bitti)=>{R.n=q.length;R.yine=tekrar;
+    (kutu(c.e)<2||Math.random()<.5?cizSG:cizGS)(c,R,bitti,q.length)});
+}
+
+/* ---------- yedek ve taşıma ---------- */
+const yedekNot=()=>{const n=Object.values(S.b).filter(v=>v>0).length;if(!S.yedekGun)return n?"Henüz yedek yok · ilerlemeni kaydet":"İlerlemeni kaydet, başka cihaza aktar";
+  const g=gunFark(S.yedekGun,bugun());return g?`Son yedek ${g} gün önce`:"Bugün yedeklendi"};
+const b64e=t=>{let b="";for(const x of new TextEncoder().encode(t))b+=String.fromCharCode(x);return btoa(b)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s+/g,"")),c=>c.charCodeAt(0)));
+const ozet=x=>{const b=x.b||{},n=Object.values(b).filter(v=>v>0).length,u=Object.values(b).filter(v=>v>=4).length;
+  return `${x.xp||0} puan · ${n} kart çalışılmış · ${u} usta · ${x.seri||0} gün seri`};
+function paket(foto){const d={uyg:"hafiza-sarayi",v:1,tarih:new Date().toISOString(),S};if(foto)d.foto=fotolar();return JSON.stringify(d)}
+function cozumle(t){
+  t=t.trim();let d;
+  try{d=JSON.parse(t.startsWith("{")?t:b64d(t))}catch(e){throw new Error("Kod ya da dosya okunamadı.")}
+  if(!d||d.uyg!=="hafiza-sarayi"||!d.S||typeof d.S.b!=="object")throw new Error("Bu bir Hafıza Sarayı yedeği değil.");
+  return d;
+}
+function birlestir(a,b){
+  const m=Object.assign({},a,{b:{...a.b},t:{...(a.t||{})},tur:{...(a.tur||{})},sahne:{...(b.sahne||{}),...(a.sahne||{})}});
+  for(const[e,v]of Object.entries(b.b||{}))m.b[e]=Math.max(m.b[e]||0,v);
+  for(const[e,v]of Object.entries(b.t||{}))if(!m.t[e]||v>m.t[e])m.t[e]=v;
+  for(const[k,v]of Object.entries(b.tur||{}))m.tur[k]=Math.max(m.tur[k]||0,v);
+  m.xp=Math.max(a.xp||0,b.xp||0);m.enIyi=Math.max(a.enIyi||2,b.enIyi||2);
+  if((b.gun||"")>(a.gun||"")){m.gun=b.gun;m.seri=b.seri}else if(b.gun===a.gun)m.seri=Math.max(a.seri||0,b.seri||0);
+  const dolu=x=>Array.isArray(x)&&x.some(d=>d.ad&&d.ad.trim());if(!dolu(a.ev)&&dolu(b.ev))m.ev=b.ev;
+  return m;
+}
+function yedek(){
+  OT++;const fs=Object.keys(fotolar()).length;
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><span class="det">Yedek ve taşıma</span></div>
+   <p class="det">İlerlemen yalnız bu cihazın tarayıcısında duruyor. Tarayıcı verisi silinirse ya da cihaz değişirse kaybolmasın diye yedek al.</p>
+   <div class="bilgi"><h3>Bu cihaz</h3><p>${ozet(S)}</p>
+    ${fs?`<label class="chk"><input type="checkbox" id="ff" checked> Ev fotoğraflarını da ekle (${fs} fotoğraf, yalnız dosyada)</label>`:""}
+    <div class="acts"><button class="btn pri" id="dos">Dosya olarak kaydet</button>${navigator.share?`<button class="btn" id="pay">Paylaş</button>`:""}</div>
+    <div class="acts"><button class="btn" id="kop">Kodu kopyala</button></div>
+    <p class="note" style="text-align:left">Dosyayı Drive'a ya da kendine mesaj olarak gönderebilirsin. Kod kısa yol: kopyala, diğer cihazda yapıştır (fotoğraflar koda girmez).</p></div>
+   <div class="bilgi"><h3>Yedeği geri yükle</h3>
+    <div class="acts"><label class="btn" style="display:grid;place-items:center">Dosya seç<input type="file" id="dsec" accept=".json,application/json,text/plain" hidden></label></div>
+    <textarea id="kod" placeholder="…ya da kodu buraya yapıştır"></textarea>
+    <div class="acts"><button class="btn" id="oku">Kodu oku</button></div>
+    <div id="on"></div></div>
+   <div class="fb" id="fb"></div></div>`;
+  const fb=(ok,t)=>{const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=t};
+  const ad=()=>`hafiza-sarayi-yedek-${bugun()}.json`,ff=()=>!!($("#ff")&&$("#ff").checked);
+  $("#dos").onclick=()=>{const u=URL.createObjectURL(new Blob([paket(ff())],{type:"application/json"}));
+    const a=document.createElement("a");a.href=u;a.download=ad();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    S.yedekGun=bugun();kaydet();fb(true,"Yedek dosyası indirildi: "+ad())};
+  const py=$("#pay");if(py)py.onclick=async()=>{try{const f=new File([paket(ff())],ad(),{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Hafıza Sarayı yedeği"});
+    else await navigator.share({title:"Hafıza Sarayı yedeği",text:b64e(paket(false))});S.yedekGun=bugun();kaydet();fb(true,"Paylaşıldı.")}catch(e){if(e.name!=="AbortError")fb(false,"Paylaşılamadı: "+e.message)}};
+  $("#kop").onclick=async()=>{const k=b64e(paket(false));
+    try{await navigator.clipboard.writeText(k);S.yedekGun=bugun();kaydet();fb(true,`Kod kopyalandı (${k.length} karakter). Diğer cihazda bu ekrana yapıştır.`)}
+    catch(e){$("#kod").value=k;$("#kod").select();fb(false,"Panoya yazılamadı; kod aşağıdaki kutuda, elle kopyala.")}};
+  const goster=d=>{
+    $("#on").innerHTML=`<p><b>Yedek:</b> ${ozet(d.S)}${d.tarih?` · ${esc(new Date(d.tarih).toLocaleDateString("tr-TR"))}`:""}${d.foto?` · ${Object.keys(d.foto).length} fotoğraf`:""}</p>
+     <p class="note" style="text-align:left">Birleştir: her kartta daha ileri olan kutu, en yüksek puan ve rekor kalır. Değiştir: bu cihazdaki ilerleme silinir, yedektekiyle değişir.</p>
+     <div class="acts"><button class="btn pri" id="bir">Birleştir</button><button class="btn" id="deg">Değiştir</button></div>`;
+    const uygula=m=>{S=m;if(d.foto){Object.assign(fotolar(),d.foto);fotoKaydet()}kaydet();ust();fb(true,"Yedek yüklendi: "+ozet(S));setTimeout(()=>{if(V.querySelector("#on"))yedek()},1400)};
+    $("#bir").onclick=()=>uygula(birlestir(S,d.S));
+    $("#deg").onclick=()=>{if(confirm("Bu cihazdaki ilerleme silinip yedektekiyle değiştirilsin mi?"))uygula(Object.assign({b:{},t:{},xp:0,seri:0,gun:"",enIyi:2,tur:{}},d.S))};
+  };
+  const dene=t=>{try{goster(cozumle(t));fb(true,"Yedek okundu. Nasıl yükleneceğini seç.")}catch(e){$("#on").innerHTML="";fb(false,e.message)}};
+  $("#oku").onclick=()=>dene($("#kod").value);
+  $("#dsec").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)f.text().then(dene)};
+  V.scrollTop=0;
 }
 
 /* ---------- alfabe ---------- */
@@ -498,13 +601,14 @@ function yurAna(){
      <button class="m" id="gez"><span class="ic">0–9</span><span><strong>Durakları tanı</strong><span>Önce sarayı bir kez gez</span></span></button>
      <button class="m" id="s1"><span class="ic">1</span><span><strong>Seviye 1 · tek rakamlar</strong><span>0–9 kartları kendi numaralı durağına</span></span></button>
      <button class="m" id="s2"><span class="ic">2</span><span><strong>Seviye 2 · 20 haneli sayı</strong><span>10 durağa 10 rastgele iki haneli kart</span></span></button>
+     ${t==="hazir"?`<button class="m" id="btur"><span class="ic" style="background:var(--cor)">00–99</span><span><strong>Büyük tur · sarayın tamamı</strong><span>Odaları arka arkaya dolaş: 2, 5 ya da 10 oda${S.tur&&S.tur[100]?` · 100'de rekor ${S.tur[100]}`:""}</span></span></button>`:""}
      ${t==="hazir"?Object.keys(NOKTA).map(o=>`<button class="m" data-oda="${o}"><span class="ic">${o}0–${o}9</span><span><strong>Seviye 3 · ${esc(DURAK[o].ad)}</strong><span>${esc(KESF[o])} keşfet · 10 nesne, 10 kart</span></span></button>`).join(""):""}
      ${t==="ev"?`<div class="acts"><button class="btn" id="kur">Evimi düzenle</button></div>`:""}`}
    <div class="acts"><button class="btn" id="zin">Mekânsız zincir · rekor ${S.enIyi*2} hane</button></div>
   </div>`;
   V.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S.saray=b.dataset.t;kaydet();yurAna()});
   const on=(id,f)=>{const e=$("#"+id);if(e)e.onclick=f};
-  on("kur",evKur);on("gez",()=>durakGez(0));on("s1",()=>yerlestir(1));on("s2",()=>yerlestir(2));V.querySelectorAll("[data-oda]").forEach(b=>b.onclick=()=>odaTani(+b.dataset.oda,0));on("zin",()=>yuruyus(S.enIyi));
+  on("kur",evKur);on("gez",()=>durakGez(0));on("s1",()=>yerlestir(1));on("s2",()=>yerlestir(2));V.querySelectorAll("[data-oda]").forEach(b=>b.onclick=()=>odaTani(+b.dataset.oda,0));on("zin",()=>yuruyus(S.enIyi));on("btur",turSec);
   V.scrollTop=0;
 }
 
@@ -702,6 +806,50 @@ function odaHatirla(oda,kart,sah={}){
   });
 }
 
+/* ---------- büyük tur: odalar arka arkaya ---------- */
+function turSec(){
+  OT++;const T=S.tur||{};
+  const sec3=[[2,"Isınma","Saray kapısı ve Taht odası"],[5,"Yarım saray","Saray kapısından Rasathaneye"],[10,"Tüm saray","100 nokta, 00'dan 99'a bütün kartlar"]];
+  V.innerHTML=`<div class="play flash">
+   <div class="top"><button class="geri" id="gery">‹ Saray</button><span class="det">Büyük tur</span></div>
+   <p class="det">Odaları sırayla dolaşıp her noktaya bir kart bırakırsın, sonra sarayı baştan sona yürüyüp kartları geri çağırırsın. Her nokta iki haneli bir adres: 47 = Rasathane, 7. nokta.</p>
+   <div class="secim">${sec3.map(([o,a,d])=>`<button class="m" data-o="${o}"><span class="ic">${o*10}</span><span><strong>${a} · ${o} oda</strong><span>${d}${T[o*10]?` · rekor ${T[o*10]}/${o*10}`:""}</span></span></button>`).join("")}</div></div>`;
+  $("#gery").onclick=yurAna;
+  V.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>buyukTur(+b.dataset.o));
+  V.scrollTop=0;
+}
+function buyukTur(odaS){
+  const N=odaS*10,kart=sec(N,K.filter(c=>c.e.length===2));let k=0;
+  const yer=k=>({oda:Math.floor(k/10),i:k%10});
+  const goster=()=>{OT++;const {oda,i}=yer(k),c=kart[k],p=NOKTA[oda][i],f=FIIL[Math.floor(Math.random()*FIIL.length)];
+    V.innerHTML=`<div class="play flash">
+     <div class="top"><button class="geri" data-cik aria-label="Duvara dön">‹ Duvar</button><div class="bar"><i style="width:${100*(k+1)/N}%"></i></div></div>
+     <div class="meta"><span>${i===0?`<b>${esc(DURAK[oda].ad)}</b> · yeni oda`:esc(DURAK[oda].ad)}</span><span>${k+1}/${N}</span></div>
+     ${odaSahne(oda,i,c)}${adres(oda,i)}
+     <p class="peg" style="font-size:clamp(24px,6vw,32px)">${esc(c.e)} · ${esc(c.p)}</p>
+     <p class="det">${esc(c.p)}, ${esc(p.ad.toLocaleLowerCase("tr"))} ile ne yapıyor? Fikir: ${esc(f)}. Gözünü kapatıp bir saniye oynat.</p>
+     <div class="acts"><button class="btn" id="onc" ${k?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="ile">${k<N-1?(i===9?"Sonraki oda ›":"Sonraki nokta ›"):"Yürüyüşe başla"}</button></div></div>`;
+    $("#onc").onclick=()=>{k--;goster()};$("#ile").onclick=()=>{k++;k<N?goster():hatirla()};
+    V.scrollTop=0;};
+  const hatirla=()=>{
+    const q=Array.from({length:N},(_,j)=>j);
+    test(`Büyük tur · ${odaS} oda`,q,(j,R,bitti)=>{
+      R.n=N;R.bekle=2200;R.bekleOk=900;R.yine=()=>buyukTur(odaS);
+      const {oda,i}=yer(j),c=kart[j],p=NOKTA[oda][i];
+      const pp=numpad(2,g=>{const ok=g===c.e;
+        V.querySelector(".stage").outerHTML=odaSahne(oda,i,c);
+        const f=$("#fb");f.className="fb "+(ok?"g":"r");f.textContent=`${ok?"Doğru · ":""}${oda}${i} ${p.ad}: ${c.e} ${c.p}${ok?"":` (yazdığın: ${g})`}`;
+        bitti(ok,c);
+        if(j===N-1){S.tur=S.tur||{};const eski=S.tur[N]||0;if(R.dogru>eski)S.tur[N]=R.dogru;kaydet();
+          R.ek=R.dogru>eski?`yeni rekor: ${R.dogru}/${N}`:`rekor ${eski}/${N}`}
+      },true);
+      V.innerHTML=cerceve(R,N,`${odaSahne(oda,i,null,false)}<div class="fb q" id="fb">${i===0?`${esc(DURAK[oda].ad)} · `:""}${oda}${i} · ${esc(p.ad)}: burada hangi kart vardı?</div>${pp.html}`);
+      pp.bagla();
+    });
+  };
+  goster();
+}
+
 /* ---------- sayı ↔ sahne ---------- */
 const kok=p=>{const a=[...p.toLocaleLowerCase("tr")];return a.slice(0,Math.min(3,a.length)).join("")};
 function sayiAna(){
@@ -787,13 +935,31 @@ function sahnedenSayi(){
   });
 }
 
+/* ---------- tema: otomatik / açık / koyu (cihaza ait, yedeğe girmez) ---------- */
+const TKEY=KEY+"-tema",TEMA={auto:["◐","otomatik"],light:["☀","açık"],dark:["☾","koyu"]};
+function temaUygula(t){
+  const r=document.documentElement;if(t==="auto")delete r.dataset.theme;else r.dataset.theme=t;
+  const koyu=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelector('meta[name="theme-color"]').content=koyu?"#0b1233":"#1d3c9e";
+  const b=$("#tema");b.textContent=TEMA[t][0];b.setAttribute("aria-label","Tema: "+TEMA[t][1]);b.title="Tema: "+TEMA[t][1];
+}
+let tema="auto";try{tema=localStorage.getItem(TKEY)||"auto"}catch(e){}
+if(!TEMA[tema])tema="auto";temaUygula(tema);
+$("#tema").onclick=()=>{const s3=Object.keys(TEMA);tema=s3[(s3.indexOf(tema)+1)%3];try{localStorage.setItem(TKEY,tema)}catch(e){}temaUygula(tema)};
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>temaUygula(tema))}catch(e){}
+
 $("#ev").onclick=anasayfa;
 V.addEventListener("click",e=>{if(e.target.closest("[data-cik]"))anasayfa()});
 const basla=d=>{yukle(d);fetch("veri.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
   K=j.kartlar;AL=j.alfabe;K.forEach(c=>BY[c.e]=c);ust();anasayfa();
 }).catch(e=>{V.innerHTML=`<p class="note">Kartlar yüklenemedi (${esc(e.message)}). Sayfayı yenileyin.</p>`})};
 window.claude?.hot?.ready?window.claude.hot.ready(basla):basla(window.claude?.hot?.data??null);
-try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+try{if("serviceWorker" in navigator&&location.protocol==="https:"){
+  const vardi=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!vardi||document.querySelector(".toast"))return;
+    const b=document.createElement("button");b.className="toast";b.textContent="Yeni sürüm hazır · yenile";b.onclick=()=>location.reload();document.body.appendChild(b)});
+}}catch(e){}
 }
 </script>
 </body>
