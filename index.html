@@ -457,7 +457,13 @@ async function gunBagla(){
       const t=await (await fetch("sw.js?t="+Date.now(),{cache:"no-store"})).text();
       const yeni=(t.match(/SURUM = "([^"]+)"/)||[])[1],eski=await surumAl();
       if(yeni&&yeni===eski){f.className="fb g";f.innerHTML=`En son sürümü kullanıyorsun ✓ <button class="btn" id="zor" style="font-size:14px;min-height:36px;margin-top:6px">Yine de yeniden yükle</button>`;$("#zor").onclick=zorlaYenile;b.disabled=false}
-      else{f.className="fb g";f.textContent="Yeni sürüm bulundu, yükleniyor…";setTimeout(zorlaYenile,600)}
+      else{f.className="fb g";f.textContent="Yeni sürüm bulundu, indiriliyor…";
+        const r=await navigator.serviceWorker.getRegistration();if(!r){setTimeout(zorlaYenile,600);return}
+        await r.update().catch(()=>{});const w=r.installing||r.waiting;
+        if(!w){if((await surumAl())===yeni){location.reload();return}setTimeout(zorlaYenile,600);return}
+        const bitti=await new Promise(ok=>{const z=setTimeout(()=>ok(false),90000);w.addEventListener("statechange",()=>{if(w.state==="activated"){clearTimeout(z);ok(true)}if(w.state==="redundant"){clearTimeout(z);ok(false)}})});
+        if(bitti){f.textContent="Güncellendi, yeniden açılıyor…";setTimeout(()=>location.reload(),500)}
+        else{f.className="fb r";f.innerHTML=`İndirme tamamlanamadı. <button class="btn" id="zor" style="font-size:14px;min-height:36px;margin-top:6px">Baştan yükle</button>`;$("#zor").onclick=zorlaYenile;b.disabled=false}}
     }catch(e){f.className="fb r";f.textContent="İnternet yok gibi. Bağlanınca yeniden dene.";b.disabled=false}
   };
 }
@@ -1055,12 +1061,17 @@ const basla=d=>{yukle(d);fetch("veri.json").then(r=>{if(!r.ok)throw new Error(r.
   K=j.kartlar;AL=j.alfabe;K.forEach(c=>BY[c.e]=c);ust();anasayfa();
 }).catch(e=>{V.innerHTML=`<p class="note">Kartlar yüklenemedi (${esc(e.message)}). Sayfayı yenileyin.</p>`})};
 window.claude?.hot?.ready?window.claude.hot.ready(basla):basla(window.claude?.hot?.data??null);
+function toast(t,f){let b=document.querySelector(".toast");if(!b){b=document.createElement("button");b.className="toast";document.body.appendChild(b)}b.textContent=t;b.onclick=f||null;b.disabled=!f}
+function swIzle(w,sessiz){if(!w)return;if(!sessiz)toast("Güncelleme indiriliyor…");
+  w.addEventListener("statechange",()=>{if(w.state==="activated")toast("Yeni sürüm hazır · yenile",()=>location.reload());if(w.state==="redundant"&&!sessiz)toast("Güncelleme yarıda kaldı · tekrar dene",()=>location.reload())})}
 try{if("serviceWorker" in navigator&&location.protocol==="https:"){
   const vardi=!!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
+    if(vardi&&r.installing)swIzle(r.installing);
+    r.addEventListener("updatefound",()=>swIzle(r.installing,!vardi));
+    return r.update();
+  }).catch(()=>{});
   if(/[?&]v=\d/.test(location.search))history.replaceState(null,"",location.pathname);
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!vardi||document.querySelector(".toast"))return;
-    const b=document.createElement("button");b.className="toast";b.textContent="Yeni sürüm hazır · yenile";b.onclick=()=>location.reload();document.body.appendChild(b)});
 }}catch(e){}
 }
 </script>
