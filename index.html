@@ -443,7 +443,7 @@ document.addEventListener("click",async e=>{
 /* ---------- güncelleme ---------- */
 const surumAl=async()=>{try{return (await caches.keys()).find(k=>k.startsWith("hs-"))||""}catch(e){return ""}};
 function gunKutu(){return `<div class="bilgi" id="gunk"><h3>Güncelleme</h3><p id="gsur">Yüklü sürüm: …</p>
-  <div class="acts"><button class="btn pri" id="gden">🔄 Güncellemeleri denetle</button></div><div class="fb" id="gfb"></div></div>`}
+  <div class="acts"><button class="btn pri" id="gden">🔄 Güncellemeleri denetle</button></div><div class="fb" id="gfb"></div><p class="note" style="text-align:left">Güncellemeler uygulama açıkken kendiliğinden de iner; altta "Yeni sürüm hazır" çıkınca dokun. Bu düğme hemen denetler.</p></div>`}
 async function zorlaYenile(){
   try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
   try{for(const k of await caches.keys())if(k.startsWith("hs-"))await caches.delete(k)}catch(e){}
