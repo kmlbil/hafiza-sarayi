@@ -1172,20 +1172,20 @@ const YILLAR=[
  [1924,"Halifelik kaldırılıyor"],[1928,"Harf Devrimi: Latin alfabesine geçiş"],[1934,"Soyadı Kanunu"],[1938,"Atatürk vefat ediyor"],
  [1939,"İkinci Dünya Savaşı başlıyor"],[1945,"İkinci Dünya Savaşı sona eriyor"],[1957,"Sputnik, ilk yapay uydu"],[1969,"Ay'a ilk insan ayak basıyor"],
  [1989,"Berlin Duvarı yıkılıyor"],[1991,"Sovyetler Birliği dağılıyor"]
-].map(([y,o])=>({y:String(y),o}));
+].map(([y,o])=>({y:String(y),o,id:String(y)}));
 const YAZARLAR=[
-[1826,"Şinasi","Şair Evlenmesi"],[1840,"Namık Kemal","Vatan yahut Silistre"],[1844,"Ahmet Mithat Efendi","Felâtun Bey ile Râkım Efendi"],[1847,"Recaizade Mahmut Ekrem","Araba Sevdası"],[1852,"Abdülhak Hâmit Tarhan","Makber"],[1864,"Hüseyin Rahmi Gürpınar","Şıpsevdi"],[1865,"Ahmet Rasim","Şehir Mektupları"],[1866,"Halit Ziya Uşaklıgil","Aşk-ı Memnu"],[1867,"Tevfik Fikret","Rübab-ı Şikeste"],[1870,"Cenap Şahabettin","Elhan-ı Şita"],[1873,"Mehmet Akif Ersoy","Safahat"],[1875,"Mehmet Rauf","Eylül"],[1876,"Ziya Gökalp","Türkçülüğün Esasları"],[1883,"Memduh Şevket Esendal","Ayaşlı ve Kiracıları"],[1884,"Yahya Kemal Beyatlı","Kendi Gök Kubbemiz"],[1888,"Refik Halit Karay","Memleket Hikâyeleri"],[1889,"Reşat Nuri Güntekin","Çalıkuşu"],[1898,"Nurullah Ataç","Günce"],[1899,"Peyami Safa","Dokuzuncu Hariciye Koğuşu"],[1901,"Ahmet Hamdi Tanpınar","Saatleri Ayarlama Enstitüsü"],[1902,"Nazım Hikmet","Memleketimden İnsan Manzaraları"],[1904,"Necip Fazıl Kısakürek","Çile"],[1906,"Sait Faik Abasıyanık","Semaver"],[1907,"Sabahattin Ali","Kürk Mantolu Madonna"],[1909,"Ahmet Muhip Dıranas","Fahriye Abla"],[1910,"Kemal Tahir","Devlet Ana"],[1911,"Rıfat Ilgaz","Hababam Sınıfı"],[1914,"Orhan Veli Kanık","Garip"],[1915,"Aziz Nesin","Zübük"],[1916,"Behçet Necatigil","Evler"],[1918,"Tarık Buğra","Küçük Ağa"],[1921,"Yusuf Atılgan","Anayurt Oteli"],[1922,"Vüs'at O. Bener","Dost"],[1925,"Attilâ İlhan","Sisler Bulvarı"],[1926,"Can Yücel","Sevgi Duvarı"],[1927,"Turgut Uyar","Göğe Bakma Durağı"],[1928,"Edip Cansever","Yerçekimli Karanfil"],[1929,"Adalet Ağaoğlu","Ölmeye Yatmak"],[1930,"Bilge Karasu","Gece"],[1931,"Cemal Süreya","Üvercinka"],[1933,"Sezai Karakoç","Monna Roza"],[1934,"Oğuz Atay","Tutunamayanlar"],[1936,"Sevgi Soysal","Tante Rosa"],[1941,"Tomris Uyar","Gece Gezen Kızlar"],[1942,"Ataol Behramoğlu","Bir Gün Mutlaka"],[1946,"Zülfü Livaneli","Mutluluk"],[1947,"Mustafa Kutlu","Uzun Hikâye"],[1952,"Orhan Pamuk","Benim Adım Kırmızı"],[1955,"Murathan Mungan","Mahmud ile Yezida"],[1957,"Latife Tekin","Sevgili Arsız Ölüm"],[1960,"Ahmet Ümit","Patasana"],[1971,"Elif Şafak","Aşk"]
-].map(([y,a,e])=>({y:String(y),o:a,e}));
+[1826,"Şinasi","Şair Evlenmesi"],[1840,"Namık Kemal","Vatan yahut Silistre"],[1844,"Ahmet Mithat Efendi","Felâtun Bey ile Râkım Efendi"],[1847,"Recaizade Mahmut Ekrem","Araba Sevdası"],[1852,"Abdülhak Hâmit Tarhan","Makber"],[1864,"Hüseyin Rahmi Gürpınar","Şıpsevdi"],[1865,"Ahmet Rasim","Şehir Mektupları"],[1866,"Halit Ziya Uşaklıgil","Aşk-ı Memnu"],[1867,"Tevfik Fikret","Rübab-ı Şikeste"],[1870,"Cenap Şahabettin","Elhan-ı Şita"],[1873,"Mehmet Akif Ersoy","Safahat"],[1875,"Mehmet Rauf","Eylül"],[1876,"Ziya Gökalp","Türkçülüğün Esasları"],[1883,"Memduh Şevket Esendal","Ayaşlı ve Kiracıları"],[1884,"Yahya Kemal Beyatlı","Kendi Gök Kubbemiz"],[1888,"Refik Halit Karay","Memleket Hikâyeleri"],[1889,"Reşat Nuri Güntekin","Çalıkuşu"],[1898,"Nurullah Ataç","Günce"],[1899,"Peyami Safa","Dokuzuncu Hariciye Koğuşu"],[1901,"Ahmet Hamdi Tanpınar","Saatleri Ayarlama Enstitüsü"],[1902,"Nazım Hikmet","Memleketimden İnsan Manzaraları"],[1904,"Necip Fazıl Kısakürek","Çile"],[1906,"Sait Faik Abasıyanık","Semaver"],[1907,"Sabahattin Ali","Kürk Mantolu Madonna"],[1909,"Ahmet Muhip Dıranas","Fahriye Abla"],[1910,"Kemal Tahir","Devlet Ana"],[1911,"Rıfat Ilgaz","Hababam Sınıfı"],[1914,"Orhan Veli Kanık","Garip"],[1915,"Aziz Nesin","Zübük"],[1916,"Behçet Necatigil","Evler"],[1918,"Tarık Buğra","Küçük Ağa"],[1921,"Yusuf Atılgan","Anayurt Oteli"],[1922,"Vüs'at O. Bener","Dost"],[1925,"Attilâ İlhan","Sisler Bulvarı"],[1926,"Can Yücel","Sevgi Duvarı"],[1927,"Turgut Uyar","Göğe Bakma Durağı"],[1928,"Edip Cansever","Yerçekimli Karanfil"],[1929,"Adalet Ağaoğlu","Ölmeye Yatmak"],[1930,"Bilge Karasu","Gece"],[1931,"Cemal Süreya","Üvercinka"],[1933,"Sezai Karakoç","Monna Roza"],[1934,"Oğuz Atay","Tutunamayanlar"],[1934,"Oktay Sinanoğlu","Bye Bye Türkçe"],[1936,"Sevgi Soysal","Tante Rosa"],[1941,"Tomris Uyar","Gece Gezen Kızlar"],[1942,"Ataol Behramoğlu","Bir Gün Mutlaka"],[1946,"Zülfü Livaneli","Mutluluk"],[1947,"Mustafa Kutlu","Uzun Hikâye"],[1952,"Orhan Pamuk","Benim Adım Kırmızı"],[1955,"Murathan Mungan","Mahmud ile Yezida"],[1957,"Latife Tekin","Sevgili Arsız Ölüm"],[1960,"Ahmet Ümit","Patasana"],[1971,"Elif Şafak","Aşk"]
+].map(([y,a,e],i,L)=>({y:String(y),o:a,e,id:L.findIndex(z=>z[0]===y)===i?String(y):y+"·"+a}));
 /* desteler: aynı motor, ayrı ilerleme anahtarı */
 const DESTE={tarih:{ad:"Tarihî olaylar",L:YILLAR,k:"yil",bir:"olay",soru:x=>esc(x.o),sec:"bu sahne hangi olaydı?"},
   yazar:{ad:"Türk yazarlar · doğum yılı",L:YAZARLAR,k:"yzr",bir:"yazar",soru:x=>`${esc(x.o)} <span class="det" style="display:block;font-weight:400">${esc(x.e)} · hangi yıl doğdu?</span>`,sec:"bu yıl hangi yazar doğdu?"}};
 let DS=DESTE.tarih;
 const yk=x=>[BY[x.y.slice(0,2)],BY[x.y.slice(2)]];
 const yD=()=>(S[DS.k]=S[DS.k]||{});
-const yilKutu=x=>(yD()[x.y]||{}).b||0;
-function yilNot(x,ok){const D=yD(),o=D[x.y]||{b:0};D[x.y]={b:ok?Math.min(4,o.b+1):Math.max(0,o.b-2),t:bugun()};if(ok)gunluk();kaydet()}
-const yilVade=(d=DS)=>{const g=bugun(),D=S[d.k]||{};return d.L.filter(x=>{const r=D[x.y];return r&&gunFark(r.t,g)>=ARA[r.b]})};
-const yilYeni=()=>DS.L.filter(x=>!yD()[x.y]);
+const yilKutu=x=>(yD()[x.id]||{}).b||0;
+function yilNot(x,ok){const D=yD(),o=D[x.id]||{b:0};D[x.id]={b:ok?Math.min(4,o.b+1):Math.max(0,o.b-2),t:bugun()};if(ok)gunluk();kaydet()}
+const yilVade=(d=DS)=>{const g=bugun(),D=S[d.k]||{};return d.L.filter(x=>{const r=D[x.id];return r&&gunFark(r.t,g)>=ARA[r.b]})};
+const yilYeni=()=>DS.L.filter(x=>!yD()[x.id]);
 function yilAna(d){
   if(typeof d==="string")DS=DESTE[d];S.yDeste=DS===DESTE.yazar?"yazar":"tarih";
   OT++;const v=yilVade().length,y=yilYeni().length,bil=DS.L.filter(x=>yilKutu(x)>=2).length;
@@ -1197,7 +1197,7 @@ function yilAna(d){
    <button class="m" id="yo"><span class="ic">+</span><span><strong>Öğren</strong><span>${y?`Sıradaki ${Math.min(8,y)} yeni ${DS.bir}`:`Hepsini gördün · karışık 8 ${DS.bir}`}</span></span></button>
    <button class="m ${v?"due":""}" id="ys"><span class="ic">${v||"?"}</span><span><strong>Sına</strong><span>${v?`${v} ${DS.bir} için tekrar zamanı geldi`:`${DS===DESTE.yazar?"Yazardan yıla, yıldan yazara":"Olaydan yıla, yıldan olaya"} · 10 soru`}</span></span></button>
    <p class="det">${DS.ad}: ${bil}/${DS.L.length} ${DS.bir} “iyi” kutusunda.</p>
-   <ul class="yliste">${DS.L.map(x=>{const b=yilKutu(x),r=yD()[x.y];return `<li><b>${x.y}</b><span>${esc(x.o)}${x.e?` <span class="det">· ${esc(x.e)}</span>`:""}</span><i>${!r?"yeni":b>=4?"usta":b>=2?"iyi":"çalışılıyor"}</i></li>`}).join("")}</ul></div>`;
+   <ul class="yliste">${DS.L.map(x=>{const b=yilKutu(x),r=yD()[x.id];return `<li><b>${x.y}</b><span>${esc(x.o)}${x.e?` <span class="det">· ${esc(x.e)}</span>`:""}</span><i>${!r?"yeni":b>=4?"usta":b>=2?"iyi":"çalışılıyor"}</i></li>`}).join("")}</ul></div>`;
   V.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>yilAna(b.dataset.d));
   $("#yo").onclick=()=>{const q=yilYeni();yilOgren(q.length?q.slice(0,8):karis(DS.L.slice()).slice(0,8),0)};
   $("#ys").onclick=yilSina;
@@ -1213,12 +1213,12 @@ function yilOgren(L,i){
    <p class="scene">${DS===DESTE.yazar?"Yazarın sahnesine":"Olayın içine"} önce <b>${esc(a.p)}</b>, sonra <b>${esc(b.p)}</b> girsin. Örneğin: ${DS===DESTE.yazar?`${esc(x.o)} doğduğu gün beşiğine ${esc(a.p)} düşüyor, ardından ${esc(b.p)} gelip onu kurtarıyor.`:`${esc(x.o)} sırasında ${esc(a.p)} ortaya çıkıyor ve ${esc(b.p)} ile çarpışıyor.`} Kendi sahneni kur: abartılı, hareketli, sesli.</p>
    <div class="acts"><button class="btn" id="onc" ${i?"":"disabled"}>‹ Önceki</button><button class="btn pri" id="son">${i<L.length-1?"Sonraki ›":"Sınamaya geç"}</button></div></div>`;
   $("#gery").onclick=yilAna;$("#onc").onclick=()=>yilOgren(L,i-1);
-  $("#son").onclick=()=>{const D=yD();L.forEach(z=>{if(!D[z.y])D[z.y]={b:0,t:"2000-01-01"}});kaydet();i<L.length-1?yilOgren(L,i+1):yilSina(L)};
+  $("#son").onclick=()=>{const D=yD();L.forEach(z=>{if(!D[z.id])D[z.id]={b:0,t:"2000-01-01"}});kaydet();i<L.length-1?yilOgren(L,i+1):yilSina(L)};
   V.scrollTop=0;
 }
 function yilSina(liste){
   let q=Array.isArray(liste)?liste.slice():yilVade();
-  if(q.length<10)q=q.concat(karis(DS.L.filter(x=>yD()[x.y]&&!q.includes(x))).sort((u,w)=>yilKutu(u)-yilKutu(w)).slice(0,10-q.length));
+  if(q.length<10)q=q.concat(karis(DS.L.filter(x=>yD()[x.id]&&!q.includes(x))).sort((u,w)=>yilKutu(u)-yilKutu(w)).slice(0,10-q.length));
   if(q.length<4)q=q.concat(karis(DS.L.filter(x=>!q.includes(x))).slice(0,4-q.length));
   q=karis(q.slice(0,10)).map((x,j)=>({x,tur:j%3===2?"secim":"yaz"}));
   test(DS===DESTE.yazar?"Yıl ezberi · yazarlar":"Yıl ezberi",q,({x,tur},R,bitti)=>{
@@ -1231,7 +1231,7 @@ function yilSina(liste){
       V.innerHTML=cerceve(R,q.length,`<p class="olay" style="margin-top:14px">${DS.soru(x)}</p><div class="fb q" id="fb">Hangi yıl? Sahnedeki iki kartı hatırla, yılı tuşla.</div>${p.html}`);
       p.bagla();
     }else{
-      const sik=karis([x,...karis(DS.L.filter(z=>z!==x)).slice(0,3)]);
+      const sik=karis([x,...karis(DS.L.filter(z=>z.y!==x.y)).slice(0,3)]);
       V.innerHTML=cerceve(R,q.length,`<div class="yilb" style="margin-top:12px">${x.y.slice(0,2)}<span>|</span>${x.y.slice(2)}</div>
        <div class="fb q" id="fb">${esc(a.p)} + ${esc(b.p)}: ${DS.sec}</div>
        <div class="secim">${sik.map((z,j)=>`<button class="btn" data-j="${j}" style="width:100%;margin:4px 0;text-align:left">${esc(z.o)}</button>`).join("")}</div>`);
